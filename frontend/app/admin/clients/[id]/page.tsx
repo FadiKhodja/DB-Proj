@@ -167,12 +167,12 @@ export default function ClientDetailsPage() {
                   </Stack>
 
                   {data.client.documentImageUrl && (
-                    {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary URL already optimized */}
                     <Box mt={3}>
                       <Typography variant="h6" fontWeight={600} gutterBottom>
                         Document Photo
                       </Typography>
                       <Box sx={{ borderRadius: 2, overflow: "hidden", border: "1px solid #ebe8e1", maxWidth: 400 }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary URL already optimized */}
                         <img
                           src={data.client.documentImageUrl}
                           alt="Document"
