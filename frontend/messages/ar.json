@@ -30,7 +30,7 @@
     "availableRoom": "غرفة متاحة",
     "noRoomsAvailable": "لا توجد غرف متاحة",
     "roomOption": "غرفة {roomNumber} — {type} · السعة {capacity}",
-    "checkIn": "تاريخ الوصول",
+    "checkIn": "تسجيل وصول",
     "expectedCheckOut": "تاريخ المغادرة المتوقع",
     "notes": "ملاحظات",
     "submitting": "جاري الإرسال…",
@@ -51,7 +51,6 @@
     "recentStays": "أحدث الإقامات",
     "name": "الاسم",
     "document": "الوثيقة",
-    "phone": "الهاتف",
     "noRecentClients": "لا يوجد نزلاء حديثون",
     "noRecentStays": "لا توجد إقامات حديثة",
     "clients": "النزلاء",
@@ -82,7 +81,7 @@
     "totalStays": "إجمالي الإقامات",
     "activeStaysLabel": "إقامات نشطة",
     "completedStays": "إقامات مكتملة",
-    "stayHistory": "تاريخ الإقامات — {count} إقامة",
+    "stayHistory": "تاريخ الإقامات",
     "noStaysYet": "لا توجد إقامات بعد",
     "guestNoStays": "هذا النزيل لم يقم في المرقد بعد.",
     "room": "الغرفة",
@@ -120,7 +119,6 @@
     "saveFailed": "فشل الحفظ",
     "deleteFailed": "فشل الحذف",
     "loadFailed": "فشل التحميل",
-    "stays": "الإقامات",
     "staysSubtitle": "إدارة الحجوزات، تسجيل الوصول، والمغادرة",
     "newStay": "إقامة جديدة",
     "filterByStatusStays": "تصفية حسب الحالة",
@@ -132,7 +130,6 @@
     "checkOutDate": "المغادرة",
     "unknown": "غير معروف",
     "checkInConfirm": "تسجيل وصول {firstName}؟",
-    "checkIn": "تسجيل وصول",
     "checkOutConfirm": "تسجيل مغادرة {firstName} من الغرفة {roomNumber}؟",
     "checkOut": "تسجيل مغادرة",
     "cancelStayConfirm": "إلغاء إقامة {firstName}؟",
@@ -166,7 +163,6 @@
     "step3Desc": "نقرة واحدة تكمل الإقامة، تفرغ الغرفة، وتحفظ التاريخ كاملاً للزيارات المستقبلية والتقارير.",
     "everyStayBuildsProfile": "كل إقامة تبني ملفاً كاملاً للنزيل — وثائق الهوية، التفضيلات، التاريخ.",
     "idVerification": "التحقق من الهوية",
-    "stayHistory": "تاريخ الإقامات",
     "smartScheduling": "جدولة ذكية",
     "instantCheckout": "مغادرة فورية",
     "ourRooms": "غرفنا",
@@ -192,7 +188,8 @@
       "workDesk": "مكتب عمل",
       "seatingArea": "منطقة جلوس",
       "miniFridge": "ميني بار",
-      "premiumToiletries": "مستلزمات حمام فاخرة"
+      "premiumToiletries": "مستلزمات حمام فاخرة",
+      "livingArea": "مساحة معيشة"
     },
     "capacity": "السعة",
     "guestSingular": "نزيل",
@@ -245,7 +242,8 @@
       "viewOnMaps": "عرض على الخرائط",
       "copyright": "© {year} مرقد بني حماد. جميع الحقوق محفوظة.",
       "builtFor": "مبني لـ Motel El Hodna في المسيلة، الجزائر",
-      "owner": "المالك: بن حليمة"
+      "owner": "المالك: بن حليمة",
+      "registeredOn": "تاريخ التسجيل"
     },
     "documentTypes": {
       "NATIONAL_ID": "بطاقة التعريف الوطنية",
@@ -312,6 +310,9 @@
         "cancel": "إلغاء",
         "pleaseWait": "يرجى الانتظار…"
       }
-    }
+    },
+    "documentTypeLabel": "نوع الوثيقة",
+    "stayHistoryWithCount": "تاريخ الإقامات — {count} إقامة",
+    "loading": "جاري التحميل..."
   }
 }

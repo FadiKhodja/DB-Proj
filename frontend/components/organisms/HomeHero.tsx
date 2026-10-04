@@ -177,10 +177,10 @@ export default function HomeHero({ children }: HomeHeroProps) {
             </Box>
             <Box>
               <Typography variant="body2" fontWeight={600} color="text.primary" sx={{ lineHeight: 1.2 }}>
-                حي العرقوب، شارع العقيد الحواس
+                {t("footer.address")}
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2 }}>
-                المسيلة، الجزائر
+                {t("footer.phones")}
               </Typography>
             </Box>
           </Box>
@@ -214,7 +214,7 @@ export default function HomeHero({ children }: HomeHeroProps) {
             </Box>
             <Box>
               <Typography variant="body2" fontWeight={600} color="text.primary" sx={{ lineHeight: 1.2 }}>
-                035 36 27 61 / 06 63 27 48 16
+                {t("footer.phones")}
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2 }}>
                 {t("footer.hours")}

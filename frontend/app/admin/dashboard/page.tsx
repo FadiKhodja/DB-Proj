@@ -13,7 +13,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Alert from "@mui/material/Alert";
-import { RoomStatusBadge } from "@/components/atoms/StatusBadge";
+import { StayStatusBadge } from "@/components/atoms/StatusBadge";
 import { useT } from "@/hooks/useLocale";
 import type { DashboardData } from "@/types";
 import { apiFetch } from "@/lib/api";
@@ -49,7 +49,7 @@ export default function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <Container maxWidth="xl" sx={{ py: 6 }}><Box display="flex" justifyContent="center" py={6}><div>Loading...</div></Box></Container>;
+  if (loading) return <Container maxWidth="xl" sx={{ py: 6 }}><Box display="flex" justifyContent="center" py={6}>{t("loading")}</Box></Container>;
   if (error) return <Container maxWidth="xl" sx={{ py: 6 }}><Alert severity="error">{error}</Alert></Container>;
   if (!data) return null;
 
@@ -169,7 +169,7 @@ export default function DashboardPage() {
                             </Typography>
                           </TableCell>
                           <TableCell>
-                            <RoomStatusBadge status={s.status as "AVAILABLE" | "OCCUPIED" | "MAINTENANCE"} />
+                            <StayStatusBadge status={s.status} />
                           </TableCell>
                           <TableCell>
                             <Typography variant="body2" color="text.primary">

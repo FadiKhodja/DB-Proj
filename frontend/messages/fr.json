@@ -51,7 +51,6 @@
     "recentStays": "Séjours récents",
     "name": "Nom",
     "document": "Document",
-    "phone": "Téléphone",
     "noRecentClients": "Aucun client récent",
     "noRecentStays": "Aucun séjour récent",
     "clients": "Clients",
@@ -82,7 +81,7 @@
     "totalStays": "Total séjours",
     "activeStaysLabel": "Séjours actifs",
     "completedStays": "Séjours terminés",
-    "stayHistory": "Historique des séjours — {count} séjour(s)",
+    "stayHistory": "Historique séjours",
     "noStaysYet": "Aucun séjour pour l'instant",
     "guestNoStays": "Ce client n'a pas encore séjourné à l'hôtel.",
     "room": "Chambre",
@@ -120,7 +119,6 @@
     "saveFailed": "Échec de l'enregistrement",
     "deleteFailed": "Échec de la suppression",
     "loadFailed": "Échec du chargement",
-    "stays": "Séjours",
     "staysSubtitle": "Gérer les réservations, arrivées et départs",
     "newStay": "Nouveau séjour",
     "filterByStatusStays": "Filtrer par statut",
@@ -132,7 +130,6 @@
     "checkOutDate": "Départ",
     "unknown": "Inconnu",
     "checkInConfirm": "Enregistrer l'arrivée de {firstName} ?",
-    "checkIn": "Arrivée",
     "checkOutConfirm": "Enregistrer le départ de {firstName} de la chambre {roomNumber} ?",
     "checkOut": "Départ",
     "cancelStayConfirm": "Annuler le séjour de {firstName} ?",
@@ -166,7 +163,6 @@
     "step3Desc": "Un clic termine le séjour, libère la chambre et préserve l'historique complet pour les visites futures et les rapports.",
     "everyStayBuildsProfile": "Chaque séjour construit un profil client complet — documents d'identité, préférences, historique.",
     "idVerification": "Vérification d'identité",
-    "stayHistory": "Historique séjours",
     "smartScheduling": "Planification intelligente",
     "instantCheckout": "Départ instantané",
     "ourRooms": "Nos chambres",
@@ -192,7 +188,8 @@
       "workDesk": "Bureau de travail",
       "seatingArea": "Espace salon",
       "miniFridge": "Mini-frigo",
-      "premiumToiletries": "Produits de toilette premium"
+      "premiumToiletries": "Produits de toilette premium",
+      "livingArea": "Espace de vie"
     },
     "capacity": "Capacité",
     "guestSingular": "Client",
@@ -245,7 +242,8 @@
       "viewOnMaps": "Voir sur Maps",
       "copyright": "© {year} Mergued Beni Hammad. Tous droits réservés.",
       "builtFor": "Construit pour Motel El Hodna à M'Sila, Algérie",
-      "owner": "Propriétaire : Ben Halima"
+      "owner": "Propriétaire : Ben Halima",
+      "registeredOn": "Enregistré le"
     },
     "documentTypes": {
       "NATIONAL_ID": "Carte d'identité nationale",
@@ -312,6 +310,9 @@
         "cancel": "Annuler",
         "pleaseWait": "Veuillez patienter…"
       }
-    }
+    },
+    "documentTypeLabel": "Type de document",
+    "stayHistoryWithCount": "Historique des séjours — {count} séjour(s)",
+    "loading": "Chargement..."
   }
 }

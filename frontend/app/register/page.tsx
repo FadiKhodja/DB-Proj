@@ -14,6 +14,7 @@ import InputAdornment from "@mui/material/InputAdornment";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import HotelIcon from "@mui/icons-material/Hotel";
 import { API_URL, ApiError } from "@/lib/api";
+import { getErrorMessage } from "@/lib/errorCodes";
 import type { Room } from "@/types";
 import { useT } from "@/hooks/useLocale";
 
@@ -66,7 +67,7 @@ export default function RegisterPage() {
       const res = await fetch(`${API_URL}/registration`, { method: "POST", body: fd });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new ApiError(body.message ?? t("registrationFailed"), res.status, body);
-      setSuccess(body.message ?? t("registrationSuccessful"));
+      setSuccess(t("registrationSuccessful"));
       setForm({
         firstName: "",
         lastName: "",
@@ -84,7 +85,7 @@ export default function RegisterPage() {
       });
       setFile(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t("registrationFailed"));
+      setError(getErrorMessage(err, t));
     } finally {
       setLoading(false);
     }

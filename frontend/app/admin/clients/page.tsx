@@ -37,7 +37,7 @@ export default function ClientsPage() {
       const params = new URLSearchParams();
       params.set("page", String(page + 1));
       params.set("limit", String(rowsPerPage));
-      if (search.trim()) params.set("search", search.trim());
+      if (search.trim()) params.set("q", search.trim());
       const res = await apiFetch<Paginated<Client>>(`/clients?${params.toString()}`);
       setClients(res.data);
       setTotal(res.meta.total);
@@ -97,7 +97,7 @@ export default function ClientsPage() {
       </Box>
 
       {loading ? (
-        <Box display="flex" justifyContent="center" py={6}>Loading...</Box>
+        <Box display="flex" justifyContent="center" py={6}>{t("loading")}</Box>
       ) : total === 0 ? (
         <Box textAlign="center" py={6}>
           <Typography variant="h6" color="text.secondary" gutterBottom>

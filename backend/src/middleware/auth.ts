@@ -14,21 +14,21 @@ export function authenticate(req: AuthRequest, res: Response, next: NextFunction
   else if (cookieToken) token = cookieToken;
 
   if (!token) {
-    res.status(401).json({ message: "Authentication required" });
+    res.status(401).json({ message: "Authentication required", code: "NOT_AUTHENTICATED" });
     return;
   }
   try {
     req.admin = verifyToken(token);
     next();
   } catch {
-    res.status(401).json({ message: "Invalid or expired token" });
+    res.status(401).json({ message: "Invalid or expired token", code: "INVALID_OR_EXPIRED_TOKEN" });
   }
 }
 
 export function authorize(...roles: string[]) {
   return (req: AuthRequest, res: Response, next: NextFunction): void => {
     if (!req.admin || (roles.length && !roles.includes(req.admin.role))) {
-      res.status(403).json({ message: "Forbidden" });
+      res.status(403).json({ message: "Forbidden", code: "FORBIDDEN" });
       return;
     }
     next();

@@ -68,7 +68,7 @@ export default function ClientDetailPage() {
     }
   };
 
-  if (loading) return <Container maxWidth="xl" sx={{ py: 6 }}><Box display="flex" justifyContent="center" py={6}>Loading...</Box></Container>;
+  if (loading) return <Container maxWidth="xl" sx={{ py: 6 }}><Box display="flex" justifyContent="center" py={6}>{t("loading")}</Box></Container>;
   if (error) return <Container maxWidth="xl" sx={{ py: 6 }}><Alert severity="error">{error}</Alert></Container>;
   if (!data) return null;
 
@@ -85,7 +85,7 @@ export default function ClientDetailPage() {
             {client.firstName} {client.lastName}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            {t("footer.checkInTime")}: {formatDate(client.createdAt)}
+            {t("footer.registeredOn")}: {formatDate(client.createdAt)}
           </Typography>
         </Box>
       </Box>
@@ -234,7 +234,7 @@ export default function ClientDetailPage() {
             <CardContent>
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
                 <Typography variant="h6" fontWeight={600} color="text.primary">
-                  {t("stayHistory", { count: stays.length })}
+                  {t("stayHistoryWithCount", { count: stays.length })}
                 </Typography>
                 <Button
                   variant="outlined"
@@ -271,7 +271,7 @@ export default function ClientDetailPage() {
                         <TableRow key={s._id} hover>
                           <TableCell>
                             <Typography variant="body2" fontWeight={600} color="text.primary">
-                              {typeof s.roomId === "object" ? `Room ${s.roomId.roomNumber}` : t("room")}
+                              {typeof s.roomId === "object" ? `${t("room")} ${s.roomId.roomNumber}` : t("room")}
                             </Typography>
                           </TableCell>
                           <TableCell>

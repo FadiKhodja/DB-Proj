@@ -18,6 +18,7 @@ import { RoomStatusBadge } from "@/components/atoms/StatusBadge";
 import { useT } from "@/hooks/useLocale";
 import type { Room, Paginated } from "@/types";
 import { apiFetch } from "@/lib/api";
+import { getErrorMessage } from "@/lib/errorCodes";
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -130,7 +131,7 @@ export default function RoomsPage() {
       setDialogOpen(false);
       fetchRooms();
     } catch (err: unknown) {
-      setDialogError(err instanceof Error ? err.message : t("saveFailed"));
+      setDialogError(getErrorMessage(err, t));
     } finally {
       setSaving(false);
     }
@@ -144,7 +145,7 @@ export default function RoomsPage() {
       setDeleteDialogOpen(false);
       fetchRooms();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t("deleteFailed"));
+      setError(getErrorMessage(err, t));
     } finally {
       setDeleting(false);
       setDeletingRoom(null);
@@ -193,7 +194,7 @@ export default function RoomsPage() {
       </Box>
 
       {loading ? (
-        <Box display="flex" justifyContent="center" py={6}>Loading...</Box>
+        <Box display="flex" justifyContent="center" py={6}>{t("loading")}</Box>
       ) : total === 0 ? (
         <Box textAlign="center" py={6}>
           <Typography variant="h6" color="text.secondary" gutterBottom>

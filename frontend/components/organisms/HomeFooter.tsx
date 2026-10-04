@@ -15,6 +15,7 @@ import EmailIcon from "@mui/icons-material/Email";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import MapIcon from "@mui/icons-material/Map";
+import LanguageSwitcher from "@/components/organisms/LanguageSwitcher";
 
 export default function HomeFooter() {
   const { t } = useT();
@@ -190,6 +191,9 @@ export default function HomeFooter() {
                     {t("footer.viewOnMaps")}
                   </Link>
                 </Typography>
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1", mt: 2 }}>
+                <LanguageSwitcher />
               </Box>
             </Stack>
           </Grid>

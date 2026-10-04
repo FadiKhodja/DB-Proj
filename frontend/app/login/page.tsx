@@ -11,6 +11,7 @@ import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import HotelIcon from "@mui/icons-material/Hotel";
 import { apiFetch } from "@/lib/api";
+import { getErrorMessage } from "@/lib/errorCodes";
 import { setToken } from "@/lib/auth";
 import { useT } from "@/hooks/useLocale";
 
@@ -34,7 +35,7 @@ export default function LoginPage() {
       setToken(res.token);
       router.push("/admin/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t("loginFailed"));
+      setError(getErrorMessage(err, t));
     } finally {
       setLoading(false);
     }

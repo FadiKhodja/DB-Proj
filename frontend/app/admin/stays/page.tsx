@@ -23,6 +23,7 @@ import { StayStatusBadge } from "@/components/atoms/StatusBadge";
 import { useT } from "@/hooks/useLocale";
 import type { Client, Room, Stay, Paginated } from "@/types";
 import { apiFetch } from "@/lib/api";
+import { getErrorMessage } from "@/lib/errorCodes";
 import AddIcon from "@mui/icons-material/Add";
 import LoginIcon from "@mui/icons-material/Login";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -71,15 +72,15 @@ export default function StaysPage() {
     try {
       const [staysRes, clientsRes, roomsRes] = await Promise.all([
         apiFetch<Paginated<Stay>>(`/stays?page=${page + 1}&limit=${rowsPerPage}${statusFilter ? `&status=${statusFilter}` : ""}`),
-        apiFetch<Client[]>("/clients?limit=1000"),
-        apiFetch<Room[]>("/rooms?limit=1000"),
+        apiFetch<Paginated<Client>>("/clients?limit=1000"),
+        apiFetch<Paginated<Room>>("/rooms?limit=1000"),
       ]);
       setStays(staysRes.data);
       setTotal(staysRes.meta.total);
-      setClients(clientsRes);
-      setRooms(roomsRes.filter((r) => r.status === "AVAILABLE"));
-    } catch {
-      setError(t("loadFailed"));
+      setClients(clientsRes.data);
+      setRooms(roomsRes.data.filter((r) => r.status === "AVAILABLE"));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t));
     } finally {
       setLoading(false);
     }
@@ -116,7 +117,7 @@ export default function StaysPage() {
       setActionStayId(null);
       fetchAll();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t("actionFailed"));
+      setError(getErrorMessage(err, t));
     } finally {
       setConfirming(false);
     }
@@ -152,7 +153,7 @@ export default function StaysPage() {
       setNewStayDialogOpen(false);
       fetchAll();
     } catch (err: unknown) {
-      setNewStayError(err instanceof Error ? err.message : t("createStayFailed"));
+      setNewStayError(getErrorMessage(err, t));
     } finally {
       setCreating(false);
     }
@@ -209,7 +210,7 @@ export default function StaysPage() {
       </Box>
 
       {loading ? (
-        <Box display="flex" justifyContent="center" py={6}>Loading...</Box>
+        <Box display="flex" justifyContent="center" py={6}>{t("loading")}</Box>
       ) : total === 0 ? (
         <Box textAlign="center" py={6}>
           <Typography variant="h6" color="text.secondary" gutterBottom>
