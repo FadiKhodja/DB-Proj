@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "./providers";
-import { getLocale, getTranslations } from "next-intl/server";
-
-export const dynamic = "force-dynamic";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -22,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
+  const messages = await getMessages();
   const isRtl = locale === "ar";
   const dir = isRtl ? "rtl" : "ltr";
   const lang = locale === "ar" ? "ar" : "fr";
@@ -29,7 +29,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={dir}>
       <body className={isRtl ? "rtl" : "ltr"}>
-        <Providers locale={locale as "ar" | "fr"}>{children}</Providers>
+        <NextIntlClientProvider messages={messages}>
+          <Providers locale={locale as "ar" | "fr"}>{children}</Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
