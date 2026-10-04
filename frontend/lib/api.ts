@@ -29,6 +29,7 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
   const { params, headers, ...init } = options;
   const res = await fetch(buildUrl(path, params), {
     ...init,
+    credentials: "include",
     headers: { "Content-Type": "application/json", ...getAuthHeader(), ...(headers as Record<string, string>) },
   });
   if (!res.ok) {
@@ -45,6 +46,7 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
 export async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
   const res = await fetch(buildUrl(path), {
     method: "POST",
+    credentials: "include",
     headers: { ...getAuthHeader() },
     body: formData,
   });
