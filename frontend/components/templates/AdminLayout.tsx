@@ -5,9 +5,9 @@ import Navbar from "../organisms/Navbar";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Box minHeight="100vh" bgcolor="background.default">
+    <Box minHeight="100vh" sx={{ backgroundColor: "#fcf9f2" }}>
       <Navbar />
-      <Container maxWidth="lg" sx={{ py: 3 }}>
+      <Container maxWidth="xl" sx={{ py: 4, px: 3 }}>
         {children}
       </Container>
     </Box>

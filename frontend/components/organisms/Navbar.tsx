@@ -8,28 +8,94 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { clearToken } from "../../lib/auth";
 import { apiFetch } from "../../lib/api";
+import HotelIcon from "@mui/icons-material/Hotel";
 
 export default function Navbar() {
   const router = useRouter();
   async function logout() {
-    try { await apiFetch("/auth/logout", { method: "POST" }); } catch { /* ignore */ }
+    try {
+      await apiFetch("/auth/logout", { method: "POST" });
+    } catch {
+      /* ignore */
+    }
     clearToken();
     router.push("/login");
   }
+
+  const navItems = [
+    { href: "/admin/dashboard", label: "Dashboard", icon: HotelIcon },
+    { href: "/admin/clients", label: "Clients" },
+    { href: "/admin/rooms", label: "Rooms" },
+    { href: "/admin/stays", label: "Stays" },
+  ] as const;
+
   return (
-    <AppBar position="static" color="primary">
-      <Toolbar sx={{ gap: 1 }}>
-        <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 700 }}>
-          <Link href="/admin/dashboard" style={{ color: "inherit", textDecoration: "none" }}>
-            M&apos;Sila Motel
-          </Link>
-        </Typography>
-        <Button color="inherit" component={Link} href="/admin/dashboard">Dashboard</Button>
-        <Button color="inherit" component={Link} href="/admin/clients">Clients</Button>
-        <Button color="inherit" component={Link} href="/admin/rooms">Rooms</Button>
-        <Button color="inherit" component={Link} href="/admin/stays">Stays</Button>
-        <Box sx={{ width: 12 }} />
-        <Button color="inherit" variant="outlined" onClick={logout} sx={{ borderColor: "rgba(255,255,255,0.5)" }}>
+    <AppBar position="sticky" sx={{ zIndex: 1200 }}>
+      <Toolbar sx={{ gap: 2, py: 1 }}>
+        <Link href="/admin/dashboard" style={{ textDecoration: "none", color: "inherit" }}>
+          <Box display="flex" alignItems="center" gap={1.5} sx={{ mr: 2 }}>
+            <Box
+              sx={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 40,
+                height: 40,
+                borderRadius: 2,
+                background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
+              }}
+            >
+              <HotelIcon sx={{ fontSize: 22, color: "#fff" }} />
+            </Box>
+            <Typography variant="h6" fontWeight={700} color="text.primary">
+              M&apos;Sila Motel
+            </Typography>
+          </Box>
+        </Link>
+
+        <Box display="flex" gap={0.5} sx={{ flexGrow: 1, ml: 2 }}>
+          {navItems.map((item) => (
+            <Button
+              key={item.href}
+              component={Link}
+              href={item.href}
+              variant="text"
+              sx={{
+                textTransform: "none",
+                fontWeight: 500,
+                fontSize: "0.875rem",
+                borderRadius: 2,
+                py: 0.5,
+                px: 1.5,
+                color: "text.secondary",
+                "&:hover": {
+                  backgroundColor: "#fcf9f2",
+                  color: "#6f331a",
+                },
+              }}
+            >
+              {item.label}
+            </Button>
+          ))}
+        </Box>
+
+        <Button
+          variant="outlined"
+          onClick={logout}
+          startIcon={<HotelIcon />}
+          sx={{
+            borderColor: "#dcdad3",
+            color: "text.secondary",
+            borderRadius: 2,
+            textTransform: "none",
+            fontWeight: 500,
+            "&:hover": {
+              borderColor: "#ba1a1a",
+              color: "#ba1a1a",
+              backgroundColor: "#fff0f0",
+            },
+          }}
+        >
           Logout
         </Button>
       </Toolbar>
