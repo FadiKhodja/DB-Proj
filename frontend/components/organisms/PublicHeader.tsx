@@ -54,26 +54,6 @@ export default function PublicHeader() {
           >
             تسجيل نزيل
           </Button>
-          <Button
-            component={Link}
-            href="/admin/dashboard"
-            variant="text"
-            sx={{
-              textTransform: "none",
-              fontWeight: 500,
-              fontSize: "0.875rem",
-              borderRadius: 2,
-              py: 0.5,
-              px: 1.5,
-              color: "text.secondary",
-              "&:hover": {
-                backgroundColor: "#fcf9f2",
-                color: "#6f331a",
-              },
-            }}
-          >
-            لوحة التحكم
-          </Button>
         </Box>
 
         <LanguageSwitcher />

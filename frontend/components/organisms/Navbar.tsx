@@ -22,7 +22,7 @@ export default function Navbar() {
       /* ignore */
     }
     clearToken();
-    router.push("/login");
+    router.push("/admin/login");
   }
 
   const navItems = [

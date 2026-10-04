@@ -18,6 +18,13 @@ function getAuthHeader(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+function handleUnauthorized(): void {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("token");
+    window.location.href = "/admin/login";
+  }
+}
+
 export async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
   const { params, headers, ...init } = options;
   const res = await fetch(buildUrl(path, params), {
@@ -26,6 +33,9 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({ message: res.statusText }));
+    if (res.status === 401) {
+      handleUnauthorized();
+    }
     throw new ApiError(body.message ?? "Request failed", res.status, body);
   }
   if (res.status === 204) return undefined as T;
@@ -40,6 +50,9 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({ message: res.statusText }));
+    if (res.status === 401) {
+      handleUnauthorized();
+    }
     throw new ApiError(body.message ?? "Upload failed", res.status, body);
   }
   return res.json() as Promise<T>;
