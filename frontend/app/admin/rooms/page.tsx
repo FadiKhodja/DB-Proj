@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
+import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Grid from "@mui/material/Grid";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
-import Grid from "@mui/material/Grid";
-import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
 import Dialog from "@mui/material/Dialog";
@@ -13,347 +14,319 @@ import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import Alert from "@mui/material/Alert";
-import Stack from "@mui/material/Stack";
-import Chip from "@mui/material/Chip";
-import ConfirmDialog from "../../../components/molecules/ConfirmDialog";
-import AdminLayout from "../../../components/templates/AdminLayout";
-import Loading from "../../../components/atoms/Loading";
-import { useAuthGuard } from "../../../hooks/useAuthGuard";
-import { apiFetch } from "../../../lib/api";
-import type { Room, Paginated, Stay, Client } from "../../../types";
-import HotelIcon from "@mui/icons-material/Hotel";
+import { RoomStatusBadge } from "@/components/atoms/StatusBadge";
+import { useT } from "@/hooks/useLocale";
+import type { Room, Paginated } from "@/types";
+import { apiFetch } from "@/lib/api";
 import AddIcon from "@mui/icons-material/Add";
-import BuildIcon from "@mui/icons-material/Build";
-import PersonIcon from "@mui/icons-material/Person";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import HotelIcon from "@mui/icons-material/Hotel";
 
 const roomTypes = ["SINGLE", "DOUBLE", "TRIPLE", "SUITE", "OTHER"] as const;
 const roomStatuses = ["AVAILABLE", "OCCUPIED", "MAINTENANCE"] as const;
 
 const statusStyles = {
-  AVAILABLE: { bg: "#d5e9c8", color: "#3a4a33", icon: HotelIcon },
-  OCCUPIED: { bg: "#ffdcbd", color: "#442600", icon: PersonIcon },
-  MAINTENANCE: { bg: "#ffdad6", color: "#93000a", icon: BuildIcon },
+  AVAILABLE: { bg: "#d5e9c8", color: "#3a4a33" },
+  OCCUPIED: { bg: "#ffdcbd", color: "#442600" },
+  MAINTENANCE: { bg: "#ffdad6", color: "#93000a" },
 } as const;
 
 export default function RoomsPage() {
-  const ready = useAuthGuard();
-  const [filterStatus, setFilterStatus] = useState("");
-  const [data, setData] = useState<Paginated<Room> | null>(null);
+  const { t, tEnum } = useT();
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [statusFilter, setStatusFilter] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<Room | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<Room | null>(null);
-  const [form, setForm] = useState({ roomNumber: "", type: "DOUBLE", capacity: 2, floor: 1, status: "AVAILABLE", description: "" });
+  const [loading, setLoading] = useState(true);
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingRoom, setEditingRoom] = useState<Room | null>(null);
+  const [formData, setFormData] = useState({
+    roomNumber: "",
+    name: "",
+    type: "DOUBLE",
+    capacity: 2,
+    floor: 0,
+    status: "AVAILABLE",
+    description: "",
+  });
+  const [dialogError, setDialogError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [occupants, setOccupants] = useState<Record<string, { clientName: string; stayId: string }>>({});
 
-  const load = useCallback(async () => {
-    try {
-      const res = await apiFetch<Paginated<Room>>("/rooms", { params: { status: filterStatus || undefined, limit: 100 } });
-      setData(res);
-      const staysRes = await apiFetch<Paginated<Stay>>("/stays", { params: { status: "ACTIVE", limit: 200 } });
-      const occ: Record<string, { clientName: string; stayId: string }> = {};
-      staysRes.data.forEach((s) => {
-        const roomId = typeof s.roomId === "string" ? s.roomId : s.roomId._id;
-        const client = typeof s.clientId === "string" ? null : s.clientId;
-        if (client?.firstName || client?.lastName) {
-          occ[roomId] = { clientName: `${client.firstName} ${client.lastName}`, stayId: s._id };
-        }
-      });
-      setOccupants(occ);
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to load rooms");
-    }
-  }, [filterStatus]);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletingRoom, setDeletingRoom] = useState<Room | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    if (ready) load();
-  }, [ready, load]);
-
-  function openCreate() {
-    setEditing(null);
-    setForm({ roomNumber: "", type: "DOUBLE", capacity: 2, floor: 1, status: "AVAILABLE", description: "" });
-    setOpen(true);
-  }
-  function openEdit(r: Room) {
-    setEditing(r);
-    setForm({
-      roomNumber: r.roomNumber,
-      type: r.type,
-      capacity: r.capacity,
-      floor: r.floor ?? 1,
-      status: r.status,
-      description: r.description ?? "",
-    });
-    setOpen(true);
-  }
-
-  async function onSave() {
-    setSaving(true);
+  const fetchRooms = async () => {
+    setLoading(true);
     setError(null);
     try {
-      if (editing) await apiFetch(`/rooms/${editing._id}`, { method: "PATCH", body: JSON.stringify(form) });
-      else await apiFetch("/rooms", { method: "POST", body: JSON.stringify(form) });
-      setOpen(false);
-      await load();
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Save failed");
+      const params = new URLSearchParams();
+      params.set("page", String(page + 1));
+      params.set("limit", String(rowsPerPage));
+      if (statusFilter) params.set("status", statusFilter);
+      const res = await apiFetch<Paginated<Room>>(`/rooms?${params.toString()}`);
+      setRooms(res.data);
+      setTotal(res.meta.total);
+    } catch {
+      setError(t("loadFailed"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRooms();
+  }, [page, rowsPerPage, statusFilter]);
+
+  const handleOpenAdd = () => {
+    setEditingRoom(null);
+    setFormData({
+      roomNumber: "",
+      name: "",
+      type: "DOUBLE",
+      capacity: 2,
+      floor: 0,
+      status: "AVAILABLE",
+      description: "",
+    });
+    setDialogError(null);
+    setDialogOpen(true);
+  };
+
+  const handleOpenEdit = (room: Room) => {
+    setEditingRoom(room);
+    setFormData({
+      roomNumber: room.roomNumber,
+      name: room.name ?? "",
+      type: room.type,
+      capacity: room.capacity,
+      floor: room.floor ?? 0,
+      status: room.status,
+      description: room.description ?? "",
+    });
+    setDialogError(null);
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setDialogError(null);
+    try {
+      if (editingRoom) {
+        await apiFetch(`/rooms/${editingRoom._id}`, {
+          method: "PATCH",
+          body: JSON.stringify(formData),
+        });
+      } else {
+        await apiFetch("/rooms", {
+          method: "POST",
+          body: JSON.stringify(formData),
+        });
+      }
+      setDialogOpen(false);
+      fetchRooms();
+    } catch (err: unknown) {
+      setDialogError(err instanceof Error ? err.message : t("saveFailed"));
     } finally {
       setSaving(false);
     }
-  }
+  };
 
-  async function onDelete() {
-    if (!deleteTarget) return;
+  const handleDelete = async () => {
+    if (!deletingRoom) return;
+    setDeleting(true);
     try {
-      await apiFetch(`/rooms/${deleteTarget._id}`, { method: "DELETE" });
-      setDeleteTarget(null);
-      await load();
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Delete failed");
+      await apiFetch(`/rooms/${deletingRoom._id}`, { method: "DELETE" });
+      setDeleteDialogOpen(false);
+      fetchRooms();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t("deleteFailed"));
+    } finally {
+      setDeleting(false);
+      setDeletingRoom(null);
     }
-  }
+  };
 
-  if (!ready) return <Loading />;
+  const handleStatusChange = (value: string) => {
+    setStatusFilter(value);
+    setPage(0);
+  };
 
   return (
-    <AdminLayout>
-      <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={4} flexWrap="wrap" gap={2}>
+    <Container maxWidth="xl" sx={{ py: 4 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 4, flexWrap: "wrap", gap: 2 }}>
         <Box>
-          <Box display="flex" alignItems="center" gap={2} mb={1}>
-            <Box
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 48,
-                height: 48,
-                borderRadius: 2,
-                background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
-              }}
-            >
-              <HotelIcon sx={{ fontSize: 24, color: "#fff" }} />
-            </Box>
-            <Typography variant="h3" fontWeight={700}>
-              Rooms
-            </Typography>
-          </Box>
+          <Typography variant="h3" gutterBottom>
+            {t("rooms")}
+          </Typography>
           <Typography variant="body1" color="text.secondary">
-            Manage room inventory and availability
+            {t("roomsSubtitle")}
           </Typography>
         </Box>
-        <Button variant="contained" onClick={openCreate} startIcon={<AddIcon />}>
-          Add Room
+        <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpenAdd}>
+          {t("addRoom")}
         </Button>
       </Box>
 
-      <Card variant="elevation" sx={{ mb: 3 }}>
-        <CardContent>
-          <TextField
-            select
-            label="Filter by status"
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            size="small"
-            sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">All</MenuItem>
-            {roomStatuses.map((s) => (
-              <MenuItem key={s} value={s}>
-                {s}
-              </MenuItem>
-            ))}
-          </TextField>
-        </CardContent>
-      </Card>
-
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-      {!data && !error && <Loading />}
-      {data && data.data.length === 0 && (
-        <Card variant="elevation">
-          <CardContent sx={{ py: 6, textAlign: "center" }}>
-            <HotelIcon sx={{ fontSize: 48, color: "#dcdad3", mb: 2 }} />
-            <Typography variant="h6" color="text.secondary" gutterBottom>
-              No rooms found
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {filterStatus ? "Try adjusting your filter" : "No rooms configured yet"}
-            </Typography>
-          </CardContent>
-        </Card>
-      )}
-      {data && data.data.length > 0 && (
+
+      <Box sx={{ mb: 3 }}>
+        <TextField
+          select
+          label={t("filterByStatus")}
+          value={statusFilter}
+          onChange={(e) => handleStatusChange(e.target.value)}
+          size="small"
+          sx={{ minWidth: 220 }}
+        >
+          <MenuItem value="">{t("all")}</MenuItem>
+          {roomStatuses.map((s) => (
+            <MenuItem key={s} value={s}>
+              {tEnum.roomStatus(s)}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Box>
+
+      {loading ? (
+        <Box display="flex" justifyContent="center" py={6}>Loading...</Box>
+      ) : total === 0 ? (
+        <Box textAlign="center" py={6}>
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            {statusFilter ? t("noRoomsFound") : t("noRoomsYet")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ display: "block" }}>
+            {statusFilter ? t("adjustFilter") : t("adjustFilter")}
+          </Typography>
+        </Box>
+      ) : (
         <Grid container spacing={3}>
-          {data.data.map((r) => {
-            const occ = occupants[r._id];
-            const statusStyle = statusStyles[r.status];
-            const Icon = statusStyle.icon;
-
-            return (
-              <Grid item xs={12} sm={6} lg={4} key={r._id}>
-                <Card variant="elevation">
-                  <CardContent>
-                    <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2}>
-                      <Box display="flex" alignItems="center" gap={2}>
-                        <Box
-                          sx={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            width: 44,
-                            height: 44,
-                            borderRadius: 2,
-                            background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
-                          }}
-                        >
-                          <HotelIcon sx={{ fontSize: 20, color: "#fff" }} />
-                        </Box>
-                        <Box>
-                          <Typography variant="h6" fontWeight={700}>
-                            Room {r.roomNumber}
-                          </Typography>
-                        </Box>
-                      </Box>
-                      <Chip
-                        label={r.status}
-                        size="small"
-                        variant="outlined"
-                        sx={{
-                          borderColor: statusStyle.bg,
-                          backgroundColor: statusStyle.bg,
-                          color: statusStyle.color,
-                          fontWeight: 500,
-                        }}
-                      />
-                    </Box>
-
-                    <Typography variant="body2" color="text.secondary" paragraph>
-                      {r.type} · Capacity {r.capacity} · Floor {r.floor ?? "—"}
+          {rooms.map((r) => (
+            <Grid item key={r._id} xs={12} sm={6} lg={4}>
+              <Card variant="outlined" sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+                <CardContent sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
+                    <Typography variant="h6" fontWeight={600} color="text.primary">
+                      {t("roomNumber", { roomNumber: r.roomNumber })}
                     </Typography>
-
-                    {occ && (
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1,
-                          p: 2,
-                          backgroundColor: "#fff5f0",
-                          borderRadius: 2,
-                          mb: 2,
-                          border: "1px solid #ffdbce",
-                        }}
-                      >
-                        <PersonIcon sx={{ fontSize: 18, color: "#6f331a" }} />
-                        <Typography variant="body2" color="#6f331a" fontWeight={500}>
-                          Occupied by: {occ.clientName}
-                        </Typography>
-                      </Box>
-                    )}
-
-                    {r.description && (
-                      <Typography variant="body2" color="text.secondary" paragraph>
-                        {r.description}
+                    <RoomStatusBadge status={r.status} />
+                  </Box>
+                  <Typography variant="body2" color="text.secondary" paragraph sx={{ flex: 1 }}>
+                    {t("typeCapacityFloor", { type: tEnum.roomType(r.type), capacity: r.capacity, floor: r.floor ?? t("notProvided") })}
+                  </Typography>
+                  {r.status === "OCCUPIED" && (
+                    <Box sx={{ mt: 2, p: 1.5, backgroundColor: "#fff8f0", borderRadius: 1, border: "1px solid #ffdcbd" }}>
+                      <Typography variant="body2" color="#663a00" fontWeight={500}>
+                        {t("occupiedBy", { clientName: "Guest" })}
                       </Typography>
-                    )}
-
-                    <Box display="flex" gap={1.5} mt={2}>
-                      <Button size="small" onClick={() => openEdit(r)} startIcon={<AddIcon sx={{ fontSize: 18 }} />}>
-                        Edit
-                      </Button>
-                      <Button size="small" color="error" onClick={() => setDeleteTarget(r)} startIcon={<BuildIcon sx={{ fontSize: 18 }} />}>
-                        Delete
-                      </Button>
                     </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            );
-          })}
+                  )}
+                </CardContent>
+                <Box sx={{ p: 2, pt: 0, borderTop: "1px solid #ebe8e1", display: "flex", gap: 1, justifyContent: "flex-end" }}>
+                  <Button size="small" startIcon={<EditIcon />} onClick={() => handleOpenEdit(r)}>
+                    {t("edit")}
+                  </Button>
+                  <Button size="small" color="error" startIcon={<DeleteIcon />} onClick={() => { setDeletingRoom(r); setDeleteDialogOpen(true); }}>
+                    {t("delete")}
+                  </Button>
+                </Box>
+              </Card>
+            </Grid>
+          ))}
         </Grid>
       )}
 
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>{editing ? "Edit Room" : "Add Room"}</DialogTitle>
-        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2.5, pt: 2, minWidth: 360 }}>
-          <TextField
-            label="Room number"
-            value={form.roomNumber}
-            onChange={(e) => setForm({ ...form, roomNumber: e.target.value })}
-            required
-            autoComplete="off"
-          />
-          <Stack direction="row" spacing={2}>
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>{editingRoom ? t("editRoom") : t("addRoomTitle")}</DialogTitle>
+        <DialogContent>
+          {dialogError && <Alert severity="error" sx={{ mb: 2 }}>{dialogError}</Alert>}
+          <Box component="form" sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 320 }}>
             <TextField
+              label={t("roomNumberLabel")}
+              value={formData.roomNumber}
+              onChange={(e) => setFormData({ ...formData, roomNumber: e.target.value })}
+              required
+              fullWidth
+              error={!!dialogError && dialogError.includes("roomNumber")}
+            />
+            <TextField
+              label={t("typeLabel")}
               select
-              label="Type"
-              value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value })}
+              value={formData.type}
+              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
               fullWidth
             >
-              {roomTypes.map((t) => (
-                <MenuItem key={t} value={t}>
-                  {t}
+              {roomTypes.map((rt) => (
+                <MenuItem key={rt} value={rt}>
+                  {tEnum.roomType(rt)}
+                </MenuItem>
+              ))}
+            </TextField>
+            <Box sx={{ display: "flex", gap: 2 }}>
+              <TextField
+                label={t("capacityLabel")}
+                type="number"
+                value={formData.capacity}
+                onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })}
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+              />
+              <TextField
+                label={t("floorLabel")}
+                type="number"
+                value={formData.floor}
+                onChange={(e) => setFormData({ ...formData, floor: Number(e.target.value) })}
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+              />
+            </Box>
+            <TextField
+              label={t("statusLabel")}
+              select
+              value={formData.status}
+              onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+              fullWidth
+            >
+              {roomStatuses.map((rs) => (
+                <MenuItem key={rs} value={rs}>
+                  {tEnum.roomStatus(rs)}
                 </MenuItem>
               ))}
             </TextField>
             <TextField
-              label="Capacity"
-              type="number"
-              value={form.capacity}
-              onChange={(e) => setForm({ ...form, capacity: parseInt(e.target.value, 10) || 1 })}
+              label={t("descriptionLabel")}
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              multiline
+              minRows={3}
               fullWidth
-              inputProps={{ min: 1, max: 10 }}
             />
-          </Stack>
-          <Stack direction="row" spacing={2}>
-            <TextField
-              label="Floor"
-              type="number"
-              value={form.floor}
-              onChange={(e) => setForm({ ...form, floor: parseInt(e.target.value, 10) || 0 })}
-              fullWidth
-              inputProps={{ min: 0, max: 50 }}
-            />
-            <TextField
-              select
-              label="Status"
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-              fullWidth
-            >
-              {roomStatuses.map((s) => (
-                <MenuItem key={s} value={s}>
-                  {s}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Stack>
-          <TextField
-            label="Description"
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-            multiline
-            minRows={3}
-            fullWidth
-          />
+          </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={onSave} disabled={saving}>
-            {saving ? "Saving…" : "Save"}
+          <Button onClick={() => setDialogOpen(false)}>{t("cancel")}</Button>
+          <Button variant="contained" onClick={handleSave} disabled={saving}>
+            {saving ? t("saving") : t("save")}
           </Button>
         </DialogActions>
       </Dialog>
 
-      <ConfirmDialog
-        open={!!deleteTarget}
-        title="Delete room?"
-        message={`Delete room ${deleteTarget?.roomNumber}? Rooms with stay history cannot be deleted.`}
-        confirmLabel="Delete"
-        onConfirm={onDelete}
-        onCancel={() => setDeleteTarget(null)}
-      />
-    </AdminLayout>
+      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>{t("deleteRoom")}</DialogTitle>
+        <DialogContent>
+          <Typography>{t("deleteRoomConfirm", { roomNumber: deletingRoom?.roomNumber ?? "" })}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setDeleteDialogOpen(false); setDeletingRoom(null); }}>{t("cancel")}</Button>
+          <Button variant="contained" color="error" onClick={handleDelete} disabled={deleting}>
+            {deleting ? "..." : t("delete")}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Container>
   );
 }

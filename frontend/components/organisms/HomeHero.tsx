@@ -1,13 +1,12 @@
 "use client";
-import Container from "@mui/material/Container";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
+import { useT } from "@/hooks/useLocale";
+import HotelIcon from "@mui/icons-material/Hotel";
+import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import Link from "next/link";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import Link from "next/link";
-import HotelIcon from "@mui/icons-material/Hotel";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import { ReactNode } from "react";
 
 interface HomeHeroProps {
@@ -15,6 +14,8 @@ interface HomeHeroProps {
 }
 
 export default function HomeHero({ children }: HomeHeroProps) {
+  const { t, isRtl } = useT();
+
   return (
     <Box
       component="section"
@@ -40,7 +41,17 @@ export default function HomeHero({ children }: HomeHeroProps) {
         }}
       />
 
-      <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1, px: { xs: 3, sm: 4 } }}>
+      <Box
+        component="main"
+        sx={{
+          position: "relative",
+          zIndex: 1,
+          px: { xs: 3, sm: 4 },
+          maxWidth: "lg",
+          mx: "auto",
+          width: "100%",
+        }}
+      >
         <Box textAlign="center" sx={{ maxWidth: 800, mx: "auto" }}>
           <Box
             sx={{
@@ -70,11 +81,11 @@ export default function HomeHero({ children }: HomeHeroProps) {
               letterSpacing: "-0.02em",
             }}
           >
-            مرقد بني حماد
+            {t("appName")}
           </Typography>
 
           <Typography variant="h5" color="text.secondary" sx={{ mb: 4, fontWeight: 400, maxWidth: 600, mx: "auto" }}>
-            Warm hospitality meets professional management in the heart of M&apos;Sila, Algeria
+            {t("tagline")}
           </Typography>
 
           <Stack direction="row" spacing={3} justifyContent="center" flexWrap="wrap" sx={{ mb: 8 }}>
@@ -93,7 +104,7 @@ export default function HomeHero({ children }: HomeHeroProps) {
                 boxShadow: "0 8px 24px rgba(111,51,26,0.35)",
               }}
             >
-              Guest Registration
+              {t("registration")}
             </Button>
             <Button
               variant="outlined"
@@ -116,7 +127,7 @@ export default function HomeHero({ children }: HomeHeroProps) {
                 },
               }}
             >
-              Admin Dashboard
+              {t("dashboard")}
             </Button>
           </Stack>
 
@@ -206,12 +217,12 @@ export default function HomeHero({ children }: HomeHeroProps) {
                 035 36 27 61 / 06 63 27 48 16
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2 }}>
-                استقبال 24/7
+                {t("footer.hours")}
               </Typography>
             </Box>
           </Box>
         </Box>
-      </Container>
+      </Box>
     </Box>
   );
 }

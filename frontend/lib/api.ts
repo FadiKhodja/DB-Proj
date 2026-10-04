@@ -48,10 +48,14 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
 export class ApiError extends Error {
   status: number;
   body: unknown;
+  code?: string;
   constructor(message: string, status: number, body: unknown) {
     super(message);
     this.status = status;
     this.body = body;
+    if (body && typeof body === "object" && "code" in body) {
+      this.code = (body as Record<string, unknown>).code as string;
+    }
   }
 }
 

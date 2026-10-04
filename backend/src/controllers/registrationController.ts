@@ -15,11 +15,11 @@ export async function register(req: Request, res: Response, next: NextFunction):
 
     const room = await Room.findById(data.roomId);
     if (!room) {
-      res.status(404).json({ message: "Room not found" });
+      res.status(404).json({ message: "Room not found", code: "ROOM_NOT_FOUND" });
       return;
     }
     if (room.status === "MAINTENANCE") {
-      res.status(409).json({ message: "Room is under maintenance" });
+      res.status(409).json({ message: "Room is under maintenance", code: "ROOM_MAINTENANCE" });
       return;
     }
 
@@ -102,7 +102,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
     }
     if (err && typeof err === "object" && "code" in err && (err as { code: number }).code === 11000) {
       // Race: client was created concurrently between find and create
-      res.status(409).json({ message: "A client with this document was just created. Please retry." });
+      res.status(409).json({ message: "A client with this document was just created. Please retry.", code: "DUPLICATE_DOCUMENT" });
       return;
     }
     next(err);

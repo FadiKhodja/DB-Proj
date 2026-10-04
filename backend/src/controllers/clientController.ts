@@ -38,7 +38,7 @@ export async function getClient(req: Request, res: Response, next: NextFunction)
   try {
     const client = await Client.findById(req.params.id).lean();
     if (!client) {
-      res.status(404).json({ message: "Client not found" });
+      res.status(404).json({ message: "Client not found", code: "CLIENT_NOT_FOUND" });
       return;
     }
     const stays = await Stay.find({ clientId: client._id }).populate("roomId").sort({ checkIn: -1 }).lean();
@@ -84,7 +84,7 @@ export async function createClient(req: Request, res: Response, next: NextFuncti
     if (uploadedPublicId) await deleteFromCloudinary(uploadedPublicId);
     // Duplicate key → 409
     if (err && typeof err === "object" && "code" in err && (err as { code: number }).code === 11000) {
-      res.status(409).json({ message: "A client with this document already exists" });
+      res.status(409).json({ message: "A client with this document already exists", code: "DUPLICATE_DOCUMENT" });
       return;
     }
     next(err);
@@ -97,7 +97,7 @@ export async function updateClient(req: Request, res: Response, next: NextFuncti
     const data = updateClientSchema.parse(req.body);
     const client = await Client.findById(req.params.id);
     if (!client) {
-      res.status(404).json({ message: "Client not found" });
+      res.status(404).json({ message: "Client not found", code: "CLIENT_NOT_FOUND" });
       return;
     }
 
@@ -113,7 +113,7 @@ export async function updateClient(req: Request, res: Response, next: NextFuncti
         documentNumberNormalized: fields.documentNumberNormalized,
       });
       if (conflict) {
-        res.status(409).json({ message: "Another client with this document already exists" });
+        res.status(409).json({ message: "Another client with this document already exists", code: "DUPLICATE_DOCUMENT" });
         return;
       }
       Object.assign(client, fields);
@@ -153,12 +153,12 @@ export async function deleteClient(req: Request, res: Response, next: NextFuncti
   try {
     const client = await Client.findById(req.params.id);
     if (!client) {
-      res.status(404).json({ message: "Client not found" });
+      res.status(404).json({ message: "Client not found", code: "CLIENT_NOT_FOUND" });
       return;
     }
     const hasStays = await Stay.exists({ clientId: client._id });
     if (hasStays) {
-      res.status(409).json({ message: "Cannot delete client with existing stays. Archive or keep history instead." });
+      res.status(409).json({ message: "Cannot delete client with existing stays. Archive or keep history instead.", code: "CLIENT_HAS_STAYS" });
       return;
     }
     if (client.documentCloudinaryPublicId) await deleteFromCloudinary(client.documentCloudinaryPublicId);

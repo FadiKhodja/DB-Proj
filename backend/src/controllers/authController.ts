@@ -10,12 +10,12 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     const { email, password } = loginSchema.parse(req.body);
     const admin = await Admin.findOne({ email }).select("+passwordHash");
     if (!admin) {
-      res.status(401).json({ message: "Invalid credentials" });
+      res.status(401).json({ message: "Invalid credentials", code: "INVALID_CREDENTIALS" });
       return;
     }
     const ok = await bcrypt.compare(password, admin.passwordHash);
     if (!ok) {
-      res.status(401).json({ message: "Invalid credentials" });
+      res.status(401).json({ message: "Invalid credentials", code: "INVALID_CREDENTIALS" });
       return;
     }
     admin.lastLogin = new Date();
@@ -44,12 +44,12 @@ export async function me(req: Request, res: Response, next: NextFunction): Promi
   try {
     const adminId = (req as unknown as { admin?: { adminId: string } }).admin?.adminId;
     if (!adminId) {
-      res.status(401).json({ message: "Not authenticated" });
+      res.status(401).json({ message: "Not authenticated", code: "NOT_AUTHENTICATED" });
       return;
     }
     const admin = await Admin.findById(adminId).lean();
     if (!admin) {
-      res.status(404).json({ message: "Admin not found" });
+      res.status(404).json({ message: "Admin not found", code: "NOT_FOUND" });
       return;
     }
     res.json({ id: admin._id, name: admin.name, email: admin.email, role: admin.role });

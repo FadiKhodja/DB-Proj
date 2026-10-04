@@ -33,7 +33,7 @@ export async function getStay(req: Request, res: Response, next: NextFunction): 
   try {
     const stay = await Stay.findById(req.params.id).populate("clientId").populate("roomId").lean();
     if (!stay) {
-      res.status(404).json({ message: "Stay not found" });
+      res.status(404).json({ message: "Stay not found", code: "STAY_NOT_FOUND" });
       return;
     }
     res.json(stay);
@@ -48,16 +48,16 @@ export async function createStay(req: Request, res: Response, next: NextFunction
 
     const client = await Client.findById(data.clientId);
     if (!client) {
-      res.status(404).json({ message: "Client not found" });
+      res.status(404).json({ message: "Client not found", code: "CLIENT_NOT_FOUND" });
       return;
     }
     const room = await Room.findById(data.roomId);
     if (!room) {
-      res.status(404).json({ message: "Room not found" });
+      res.status(404).json({ message: "Room not found", code: "ROOM_NOT_FOUND" });
       return;
     }
     if (room.status === "MAINTENANCE") {
-      res.status(409).json({ message: "Room is under maintenance" });
+      res.status(409).json({ message: "Room is under maintenance", code: "ROOM_MAINTENANCE" });
       return;
     }
 
@@ -88,11 +88,11 @@ export async function updateStay(req: Request, res: Response, next: NextFunction
     const data = updateStaySchema.parse(req.body);
     const stay = await Stay.findById(req.params.id);
     if (!stay) {
-      res.status(404).json({ message: "Stay not found" });
+      res.status(404).json({ message: "Stay not found", code: "STAY_NOT_FOUND" });
       return;
     }
     if (stay.status === "COMPLETED" || stay.status === "CANCELLED") {
-      res.status(409).json({ message: `Cannot modify a ${stay.status} stay` });
+      res.status(409).json({ message: `Cannot modify a ${stay.status} stay`, code: "STAY_IMMUTABLE" });
       return;
     }
 
@@ -101,7 +101,7 @@ export async function updateStay(req: Request, res: Response, next: NextFunction
     const newExpected = data.expectedCheckOut ?? stay.expectedCheckOut;
     if (data.checkIn || data.expectedCheckOut) {
       if (newExpected <= newCheckIn) {
-        res.status(400).json({ message: "expectedCheckOut must be after checkIn" });
+        res.status(400).json({ message: "expectedCheckOut must be after checkIn", code: "INVALID_DATES" });
         return;
       }
       await assertRoomAvailable(String(stay.roomId), newCheckIn, newExpected, String(stay._id));
@@ -124,11 +124,11 @@ export async function checkIn(req: Request, res: Response, next: NextFunction): 
   try {
     const stay = await Stay.findById(req.params.id);
     if (!stay) {
-      res.status(404).json({ message: "Stay not found" });
+      res.status(404).json({ message: "Stay not found", code: "STAY_NOT_FOUND" });
       return;
     }
     if (stay.status !== "RESERVED") {
-      res.status(409).json({ message: `Cannot check in a stay with status ${stay.status}` });
+      res.status(409).json({ message: `Cannot check in a stay with status ${stay.status}`, code: "INVALID_STATUS_TRANSITION" });
       return;
     }
     stay.status = "ACTIVE";
@@ -145,11 +145,11 @@ export async function checkOut(req: Request, res: Response, next: NextFunction):
   try {
     const stay = await Stay.findById(req.params.id);
     if (!stay) {
-      res.status(404).json({ message: "Stay not found" });
+      res.status(404).json({ message: "Stay not found", code: "STAY_NOT_FOUND" });
       return;
     }
     if (stay.status !== "ACTIVE") {
-      res.status(409).json({ message: `Cannot check out a stay with status ${stay.status}` });
+      res.status(409).json({ message: `Cannot check out a stay with status ${stay.status}`, code: "INVALID_STATUS_TRANSITION" });
       return;
     }
     stay.status = "COMPLETED";
@@ -167,11 +167,11 @@ export async function cancelStay(req: Request, res: Response, next: NextFunction
   try {
     const stay = await Stay.findById(req.params.id);
     if (!stay) {
-      res.status(404).json({ message: "Stay not found" });
+      res.status(404).json({ message: "Stay not found", code: "STAY_NOT_FOUND" });
       return;
     }
     if (stay.status !== "RESERVED") {
-      res.status(409).json({ message: `Only RESERVED stays can be cancelled (current: ${stay.status})` });
+      res.status(409).json({ message: `Only RESERVED stays can be cancelled (current: ${stay.status})`, code: "INVALID_STATUS_TRANSITION" });
       return;
     }
     stay.status = "CANCELLED";

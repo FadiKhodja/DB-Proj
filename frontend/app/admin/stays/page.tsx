@@ -1,425 +1,379 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
+import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import Table from "@mui/material/Table";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import TableCell from "@mui/material/TableCell";
-import TableBody from "@mui/material/TableBody";
-import TablePagination from "@mui/material/TablePagination";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
+import Autocomplete from "@mui/material/Autocomplete";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TablePagination from "@mui/material/TablePagination";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import Alert from "@mui/material/Alert";
-import Stack from "@mui/material/Stack";
-import Autocomplete from "@mui/material/Autocomplete";
-import Chip from "@mui/material/Chip";
-import ConfirmDialog from "../../../components/molecules/ConfirmDialog";
-import AdminLayout from "../../../components/templates/AdminLayout";
-import Loading from "../../../components/atoms/Loading";
-import { useAuthGuard } from "../../../hooks/useAuthGuard";
-import { apiFetch } from "../../../lib/api";
-import type { Stay, Paginated, Client, Room } from "../../../types";
-import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
+import { StayStatusBadge } from "@/components/atoms/StatusBadge";
+import { useT } from "@/hooks/useLocale";
+import type { Client, Room, Stay, Paginated } from "@/types";
+import { apiFetch } from "@/lib/api";
 import AddIcon from "@mui/icons-material/Add";
 import LoginIcon from "@mui/icons-material/Login";
 import LogoutIcon from "@mui/icons-material/Logout";
 import CancelIcon from "@mui/icons-material/Cancel";
 
 const stayStatuses = ["RESERVED", "ACTIVE", "COMPLETED", "CANCELLED"] as const;
-
-const statusStyles = {
-  RESERVED: { bg: "#ffdcbd", color: "#442600", icon: LoginIcon },
-  ACTIVE: { bg: "#d5e9c8", color: "#3a4a33", icon: DirectionsRunIcon },
-  COMPLETED: { bg: "#ebe8e1", color: "#53433d", icon: DirectionsRunIcon },
-  CANCELLED: { bg: "#ffdad6", color: "#93000a", icon: CancelIcon },
-} as const;
+const actionLabels: Record<string, string> = {
+  "check-in": "checkIn",
+  "check-out": "checkOut",
+  cancel: "cancelStay",
+};
 
 export default function StaysPage() {
-  const ready = useAuthGuard();
-  const [filterStatus, setFilterStatus] = useState("");
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(20);
-  const [data, setData] = useState<Paginated<Stay> | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<{ id: string; action: "check-in" | "check-out" | "cancel"; label: string } | null>(null);
-  const [actionLoading, setActionLoading] = useState(false);
-
-  const [openCreate, setOpenCreate] = useState(false);
+  const { t, tEnum, formatDate } = useT();
+  const [stays, setStays] = useState<Stay[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
-  const [checkIn, setCheckIn] = useState("");
-  const [expectedCheckOut, setExpectedCheckOut] = useState("");
-  const [notes, setNotes] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogTitle, setDialogTitle] = useState("");
+  const [dialogMessage, setDialogMessage] = useState("");
+  const [dialogConfirmLabel, setDialogConfirmLabel] = useState("");
+  const [dialogAction, setDialogAction] = useState<"check-in" | "check-out" | "cancel" | null>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  const [newStayDialogOpen, setNewStayDialogOpen] = useState(false);
+  const [newStayForm, setNewStayForm] = useState({
+    clientId: "",
+    roomId: "",
+    checkIn: "",
+    expectedCheckOut: "",
+    notes: "",
+  });
+  const [newStayError, setNewStayError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  const fetchAll = async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setError(null);
-      const res = await apiFetch<Paginated<Stay>>("/stays", { params: { status: filterStatus || undefined, page: page + 1, limit: rowsPerPage } });
-      setData(res);
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to load stays");
+      const [staysRes, clientsRes, roomsRes] = await Promise.all([
+        apiFetch<Paginated<Stay>>(`/stays?page=${page + 1}&limit=${rowsPerPage}${statusFilter ? `&status=${statusFilter}` : ""}`),
+        apiFetch<Client[]>("/clients?limit=1000"),
+        apiFetch<Room[]>("/rooms?limit=1000"),
+      ]);
+      setStays(staysRes.data);
+      setTotal(staysRes.meta.total);
+      setClients(clientsRes);
+      setRooms(roomsRes.filter((r) => r.status === "AVAILABLE"));
+    } catch {
+      setError(t("loadFailed"));
+    } finally {
+      setLoading(false);
     }
-  }, [filterStatus, page, rowsPerPage]);
+  };
 
   useEffect(() => {
-    if (ready) load();
-  }, [ready, load]);
+    fetchAll();
+  }, [page, rowsPerPage, statusFilter]);
 
-  async function openCreateDialog() {
-    setOpenCreate(true);
-    try {
-      const [cRes, rRes] = await Promise.all([
-        apiFetch<Paginated<Client>>("/clients", { params: { limit: 100 } }),
-        apiFetch<Paginated<Room>>("/rooms", { params: { limit: 100 } }),
-      ]);
-      setClients(cRes.data);
-      setRooms(rRes.data);
-    } catch {
-      /* ignore */
-    }
-  }
+  const [actionStayId, setActionStayId] = useState<string | null>(null);
 
-  async function onCreate() {
-    if (!selectedClient || !selectedRoom || !checkIn || !expectedCheckOut) {
-      setError("Client, room, check-in and check-out are required.");
-      return;
-    }
-    setSaving(true);
-    setError(null);
+  const handleOpenAction = (action: "check-in" | "check-out" | "cancel", stayId: string, clientName: string, roomNumber: string) => {
+    setActionStayId(stayId);
+    setDialogAction(action);
+    setDialogTitle(t(`${actionLabels[action]}DialogTitle`));
+    setDialogMessage(
+      action === "check-in"
+        ? t("checkInConfirm", { firstName: clientName })
+        : action === "check-out"
+        ? t("checkOutConfirm", { firstName: clientName, roomNumber })
+        : t("cancelStayConfirm", { firstName: clientName })
+    );
+    setDialogConfirmLabel(t(`${actionLabels[action] === "cancelStay" ? "cancelStayButton" : actionLabels[action]}`));
+    setDialogOpen(true);
+  };
+
+  const handleConfirm = async () => {
+    if (!dialogAction || !actionStayId) return;
+    setConfirming(true);
     try {
-      await apiFetch("/stays", {
-        method: "POST",
-        body: JSON.stringify({
-          clientId: selectedClient._id,
-          roomId: selectedRoom._id,
-          checkIn,
-          expectedCheckOut,
-          notes: notes || undefined,
-        }),
-      });
-      setOpenCreate(false);
-      setSelectedClient(null);
-      setSelectedRoom(null);
-      setCheckIn("");
-      setExpectedCheckOut("");
-      setNotes("");
-      await load();
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to create stay");
+      const endpoint = dialogAction === "check-in" ? "check-in" : dialogAction === "check-out" ? "check-out" : "cancel";
+      await apiFetch(`/stays/${actionStayId}/${endpoint}`, { method: "POST" });
+      setDialogOpen(false);
+      setActionStayId(null);
+      fetchAll();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t("actionFailed"));
     } finally {
-      setSaving(false);
+      setConfirming(false);
     }
-  }
+  };
 
-  async function doAction() {
-    if (!confirm) return;
-    setActionLoading(true);
-    setError(null);
+  const handleNewStayOpen = () => {
+    setNewStayForm({
+      clientId: "",
+      roomId: "",
+      checkIn: new Date().toISOString().split("T")[0],
+      expectedCheckOut: new Date(Date.now() + 86400000).toISOString().split("T")[0],
+      notes: "",
+    });
+    setNewStayError(null);
+    setNewStayDialogOpen(true);
+  };
+
+  const handleNewStaySave = async () => {
+    setCreating(true);
+    setNewStayError(null);
     try {
-      const endpoint = confirm.action === "check-in" ? "check-in" : confirm.action === "check-out" ? "check-out" : "cancel";
-      await apiFetch(`/stays/${confirm.id}/${endpoint}`, { method: "POST" });
-      setConfirm(null);
-      await load();
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Action failed");
+      const payload = {
+        clientId: newStayForm.clientId,
+        roomId: newStayForm.roomId,
+        checkIn: newStayForm.checkIn,
+        expectedCheckOut: newStayForm.expectedCheckOut,
+        notes: newStayForm.notes || undefined,
+      };
+      if (!payload.clientId || !payload.roomId || !payload.checkIn || !payload.expectedCheckOut) {
+        throw new Error(t("requiredFields"));
+      }
+      await apiFetch("/stays", { method: "POST", body: JSON.stringify(payload) });
+      setNewStayDialogOpen(false);
+      fetchAll();
+    } catch (err: unknown) {
+      setNewStayError(err instanceof Error ? err.message : t("createStayFailed"));
     } finally {
-      setActionLoading(false);
+      setCreating(false);
     }
-  }
+  };
 
-  if (!ready) return <Loading />;
+  const handleStatusChange = (value: string) => {
+    setStatusFilter(value);
+    setPage(0);
+  };
+
+  const handlePageChange = (_: unknown, newPage: number) => setPage(newPage);
+  const handleRowsPerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setRowsPerPage(Number(e.target.value));
+    setPage(0);
+  };
+
+  const getClientLabel = (client: Client) => `${client.firstName} ${client.lastName} (${tEnum.documentType(client.documentType)}: ${client.documentNumber})`;
+  const getRoomLabel = (room: Room) => `${t("roomNumber", { roomNumber: room.roomNumber })} — ${tEnum.roomType(room.type)} · ${t("capacity")} ${room.capacity}`;
 
   return (
-    <AdminLayout>
-      <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={4} flexWrap="wrap" gap={2}>
+    <Container maxWidth="xl" sx={{ py: 4 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 4, flexWrap: "wrap", gap: 2 }}>
         <Box>
-          <Box display="flex" alignItems="center" gap={2} mb={1}>
-            <Box
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 48,
-                height: 48,
-                borderRadius: 2,
-                background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
-              }}
-            >
-              <DirectionsRunIcon sx={{ fontSize: 24, color: "#fff" }} />
-            </Box>
-            <Typography variant="h3" fontWeight={700}>
-              Stays
-            </Typography>
-          </Box>
+          <Typography variant="h3" gutterBottom>
+            {t("stays")}
+          </Typography>
           <Typography variant="body1" color="text.secondary">
-            Manage reservations, check-ins, and check-outs
+            {t("staysSubtitle")}
           </Typography>
         </Box>
-        <Button variant="contained" onClick={openCreateDialog} startIcon={<AddIcon />}>
-          New Stay
+        <Button variant="contained" startIcon={<AddIcon />} onClick={handleNewStayOpen}>
+          {t("newStay")}
         </Button>
       </Box>
 
-      <Card variant="elevation" sx={{ mb: 3 }}>
-        <CardContent>
-          <TextField
-            select
-            label="Filter by status"
-            value={filterStatus}
-            onChange={(e) => {
-              setFilterStatus(e.target.value);
-              setPage(0);
-            }}
-            size="small"
-            sx={{ minWidth: 180 }}
-          >
-            <MenuItem value="">All</MenuItem>
-            {stayStatuses.map((s) => (
-              <MenuItem key={s} value={s}>
-                {s}
-              </MenuItem>
-            ))}
-          </TextField>
-        </CardContent>
-      </Card>
-
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-      {!data && !error && <Loading />}
-      {data && data.data.length === 0 && (
-        <Card variant="elevation">
-          <CardContent sx={{ py: 6, textAlign: "center" }}>
-            <DirectionsRunIcon sx={{ fontSize: 48, color: "#dcdad3", mb: 2 }} />
-            <Typography variant="h6" color="text.secondary" gutterBottom>
-              No stays found
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {filterStatus ? "Try adjusting your filter" : "No stays recorded yet"}
-            </Typography>
-          </CardContent>
-        </Card>
-      )}
-      {data && data.data.length > 0 && (
-        <Card variant="elevation">
-          <Box sx={{ overflowX: "auto" }}>
+
+      <Box sx={{ mb: 3 }}>
+        <TextField
+          select
+          label={t("filterByStatusStays")}
+          value={statusFilter}
+          onChange={(e) => handleStatusChange(e.target.value)}
+          size="small"
+          sx={{ minWidth: 220 }}
+        >
+          <MenuItem value="">{t("all")}</MenuItem>
+          {stayStatuses.map((s) => (
+            <MenuItem key={s} value={s}>
+              {tEnum.stayStatus(s)}
+            </MenuItem>
+          ))}
+        </TextField>
+      </Box>
+
+      {loading ? (
+        <Box display="flex" justifyContent="center" py={6}>Loading...</Box>
+      ) : total === 0 ? (
+        <Box textAlign="center" py={6}>
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            {statusFilter ? t("noStaysFound") : t("noStaysRecorded")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ display: "block" }}>
+            {statusFilter ? t("adjustFilter") : t("adjustFilter")}
+          </Typography>
+        </Box>
+      ) : (
+        <>
+          <TableContainer>
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Guest</TableCell>
-                  <TableCell>Room</TableCell>
-                  <TableCell>Check-in</TableCell>
-                  <TableCell>Check-out</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Actions</TableCell>
+                  <TableCell>{t("guestLabel")}</TableCell>
+                  <TableCell>{t("roomLabel")}</TableCell>
+                  <TableCell>{t("checkInDate")}</TableCell>
+                  <TableCell>{t("checkOutDate")}</TableCell>
+                  <TableCell>{t("status")}</TableCell>
+                  <TableCell sx={{ textAlign: "right" }}>{t("actions")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {data.data.map((s) => {
-                  const client = s.clientId as unknown as { firstName?: string; lastName?: string } | null;
-                  const room = s.roomId as unknown as { roomNumber?: string } | null;
-                  const statusStyle = statusStyles[s.status];
-
-                  return (
-                    <TableRow key={s._id} hover>
-                      <TableCell>
-                        <Box display="flex" alignItems="center" gap={2}>
-                          <Box
-                            sx={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: "50%",
-                              backgroundColor: statusStyle.bg,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              color: statusStyle.color,
-                            }}
-                          >
-                            <statusStyle.icon sx={{ fontSize: 18 }} />
-                          </Box>
-                          <Box>
-                            <Typography variant="body2" fontWeight={500}>
-                              {client ? `${client.firstName} ${client.lastName}` : "Unknown"}
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" fontWeight={500}>
-                          {room?.roomNumber ?? "—"}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>{new Date(s.checkIn).toLocaleDateString()}</TableCell>
-                      <TableCell>
-                        {s.actualCheckOut
-                          ? new Date(s.actualCheckOut).toLocaleDateString()
-                          : new Date(s.expectedCheckOut).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={s.status}
-                          size="small"
-                          variant="outlined"
-                          sx={{
-                            borderColor: statusStyle.bg,
-                            backgroundColor: statusStyle.bg,
-                            color: statusStyle.color,
-                            fontWeight: 500,
-                          }}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Stack direction="row" spacing={1}>
-                          {s.status === "RESERVED" && (
-                            <Button
-                              size="small"
-                              variant="contained"
-                              color="secondary"
-                              onClick={() =>
-                                setConfirm({
-                                  id: s._id,
-                                  action: "check-in",
-                                  label: `Check in ${client?.firstName ?? "guest"}?`,
-                                })
-                              }
-                              startIcon={<LoginIcon />}
-                            >
-                              Check in
-                            </Button>
-                          )}
-                          {s.status === "ACTIVE" && (
-                            <Button
-                              size="small"
-                              variant="contained"
-                              color="success"
-                              onClick={() =>
-                                setConfirm({
-                                  id: s._id,
-                                  action: "check-out",
-                                  label: `Check out ${client?.firstName ?? "guest"} from Room ${room?.roomNumber ?? "?"}?`,
-                                })
-                              }
-                              startIcon={<LogoutIcon />}
-                            >
-                              Check out
-                            </Button>
-                          )}
-                          {s.status === "RESERVED" && (
-                            <Button
-                              size="small"
-                              color="error"
-                              onClick={() =>
-                                setConfirm({
-                                  id: s._id,
-                                  action: "cancel",
-                                  label: `Cancel stay for ${client?.firstName ?? "guest"}?`,
-                                })
-                              }
-                              startIcon={<CancelIcon />}
-                            >
-                              Cancel
-                            </Button>
-                          )}
-                        </Stack>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                {stays.map((s) => (
+                  <TableRow key={s._id} hover>
+                    <TableCell>
+                      <Typography variant="body2" fontWeight={600} color="text.primary">
+                        {typeof s.clientId === "object" ? `${s.clientId.firstName} ${s.clientId.lastName}` : t("unknown")}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="body2" color="text.primary">
+                        {typeof s.roomId === "object" ? `${t("room")} ${s.roomId.roomNumber}` : t("unknown")}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="body2" color="text.primary">
+                        {formatDate(s.checkIn)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography variant="body2" color="text.primary">
+                        {s.actualCheckOut ? formatDate(s.actualCheckOut) : formatDate(s.expectedCheckOut)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <StayStatusBadge status={s.status} />
+                    </TableCell>
+                    <TableCell sx={{ textAlign: "right" }}>
+                      <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
+                        {s.status === "RESERVED" && (
+                          <Button size="small" variant="contained" startIcon={<LoginIcon />} onClick={() => handleOpenAction("check-in", s._id, typeof s.clientId === "object" ? s.clientId.firstName : t("unknown"), "")}>
+                            {t("checkIn")}
+                          </Button>
+                        )}
+                        {s.status === "ACTIVE" && (
+                          <Button size="small" variant="contained" color="secondary" startIcon={<LogoutIcon />} onClick={() => handleOpenAction("check-out", s._id, typeof s.clientId === "object" ? s.clientId.firstName : t("unknown"), typeof s.roomId === "object" ? s.roomId.roomNumber : "?")}>
+                            {t("checkOut")}
+                          </Button>
+                        )}
+                        {(s.status === "RESERVED" || s.status === "ACTIVE") && (
+                          <Button size="small" color="error" startIcon={<CancelIcon />} onClick={() => handleOpenAction("cancel", s._id, typeof s.clientId === "object" ? s.clientId.firstName : t("unknown"), "")}>
+                            {t("cancelStay")}
+                          </Button>
+                        )}
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
-          </Box>
+          </TableContainer>
           <TablePagination
-            component="div"
-            count={data.meta.total}
-            page={page}
+            count={total}
             rowsPerPage={rowsPerPage}
-            onPageChange={(_, p) => setPage(p)}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0);
-            }}
-            sx={{ px: 3, pb: 2 }}
+            page={page}
+            onPageChange={handlePageChange}
+            onRowsPerPageChange={handleRowsPerPageChange}
+            labelRowsPerPage={t("mui.tablePagination.rowsPerPage")}
+            labelDisplayedRows={({ from, to, count }) => t("mui.tablePagination.displayedRows", { from, to, count })}
           />
-        </Card>
+        </>
       )}
 
-      <Dialog open={openCreate} onClose={() => setOpenCreate(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>New Stay</DialogTitle>
-        <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2.5, pt: 2, minWidth: 360 }}>
-          <Autocomplete
-            options={clients}
-            getOptionLabel={(c) => `${c.firstName} ${c.lastName} — ${c.documentNumber}`}
-            value={selectedClient}
-            onChange={(_, v) => setSelectedClient(v)}
-            renderInput={(params) => <TextField {...params} label="Client" required />}
-            freeSolo={false}
-            filterOptions={(options, state) =>
-              options.filter((o) =>
-                `${o.firstName} ${o.lastName} ${o.documentNumber}`.toLowerCase().includes(state.inputValue.toLowerCase())
-              )
-            }
-          />
-          <Autocomplete
-            options={rooms.filter((r) => r.status === "AVAILABLE")}
-            getOptionLabel={(r) => `Room ${r.roomNumber} — ${r.type} · Capacity ${r.capacity}`}
-            value={selectedRoom}
-            onChange={(_, v) => setSelectedRoom(v)}
-            renderInput={(params) => <TextField {...params} label="Available Room" required />}
-            filterOptions={(options, state) =>
-              options.filter((o) =>
-                `Room ${o.roomNumber} ${o.type}`.toLowerCase().includes(state.inputValue.toLowerCase())
-              )
-            }
-          />
-          <Stack direction="row" spacing={2}>
-            <TextField
-              label="Check-in"
-              type="date"
-              value={checkIn}
-              onChange={(e) => setCheckIn(e.target.value)}
-              InputLabelProps={{ shrink: true }}
-              required
-              fullWidth
-            />
-            <TextField
-              label="Expected check-out"
-              type="date"
-              value={expectedCheckOut}
-              onChange={(e) => setExpectedCheckOut(e.target.value)}
-              InputLabelProps={{ shrink: true }}
-              required
-              fullWidth
-            />
-          </Stack>
-          <TextField label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} multiline minRows={2} fullWidth />
+      <Dialog open={dialogOpen} onClose={() => { setDialogOpen(false); setActionStayId(null); }} maxWidth="sm" fullWidth>
+        <DialogTitle>{dialogTitle}</DialogTitle>
+        <DialogContent>
+          <Typography>{dialogMessage}</Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenCreate(false)}>Cancel</Button>
-          <Button variant="contained" onClick={onCreate} disabled={saving}>
-            {saving ? "Saving…" : "Create"}
+          <Button onClick={() => { setDialogOpen(false); setActionStayId(null); }}>{t("cancel")}</Button>
+          <Button variant="contained" color={dialogAction === "cancel" ? "error" : "primary"} onClick={handleConfirm} disabled={confirming}>
+            {confirming ? "..." : dialogConfirmLabel}
           </Button>
         </DialogActions>
       </Dialog>
 
-      <ConfirmDialog
-        open={!!confirm}
-        title={confirm?.action === "check-in" ? "Check in?" : confirm?.action === "check-out" ? "Check out?" : "Cancel stay?"}
-        message={confirm?.label ?? ""}
-        confirmLabel={confirm?.action === "cancel" ? "Cancel Stay" : "Confirm"}
-        onConfirm={doAction}
-        onCancel={() => setConfirm(null)}
-        loading={actionLoading}
-      />
-    </AdminLayout>
+      <Dialog open={newStayDialogOpen} onClose={() => setNewStayDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>{t("newStayTitle")}</DialogTitle>
+        <DialogContent>
+          {newStayError && <Alert severity="error" sx={{ mb: 2 }}>{newStayError}</Alert>}
+          <Box component="form" sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 320 }}>
+            <Autocomplete
+              options={clients}
+              getOptionLabel={getClientLabel}
+              renderInput={(params) => (
+                <TextField {...params} label={t("clientLabel")} fullWidth required />
+              )}
+              value={clients.find((c) => c._id === newStayForm.clientId) || null}
+              onChange={(_, value) => setNewStayForm({ ...newStayForm, clientId: value?._id ?? "" })}
+              freeSolo={false}
+              clearOnBlur={false}
+              clearOnEscape={true}
+            />
+            <Autocomplete
+              options={rooms}
+              getOptionLabel={getRoomLabel}
+              renderInput={(params) => (
+                <TextField {...params} label={t("availableRoomLabel")} fullWidth required />
+              )}
+              value={rooms.find((r) => r._id === newStayForm.roomId) || null}
+              onChange={(_, value) => setNewStayForm({ ...newStayForm, roomId: value?._id ?? "" })}
+              freeSolo={false}
+              clearOnBlur={false}
+              clearOnEscape={true}
+            />
+            <Box sx={{ display: "flex", gap: 2 }}>
+              <TextField
+                label={t("checkInDateLabel")}
+                type="date"
+                value={newStayForm.checkIn}
+                onChange={(e) => setNewStayForm({ ...newStayForm, checkIn: e.target.value })}
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+                required
+              />
+              <TextField
+                label={t("expectedCheckOutLabel")}
+                type="date"
+                value={newStayForm.expectedCheckOut}
+                onChange={(e) => setNewStayForm({ ...newStayForm, expectedCheckOut: e.target.value })}
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+                required
+              />
+            </Box>
+            <TextField
+              label={t("notesLabel")}
+              value={newStayForm.notes}
+              onChange={(e) => setNewStayForm({ ...newStayForm, notes: e.target.value })}
+              multiline
+              minRows={3}
+              fullWidth
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setNewStayDialogOpen(false)}>{t("cancel")}</Button>
+          <Button variant="contained" onClick={handleNewStaySave} disabled={creating}>
+            {creating ? t("creating") : t("create")}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Container>
   );
 }

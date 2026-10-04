@@ -6,12 +6,15 @@ import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { clearToken } from "../../lib/auth";
-import { apiFetch } from "../../lib/api";
+import { clearToken } from "@/lib/auth";
+import { apiFetch } from "@/lib/api";
 import HotelIcon from "@mui/icons-material/Hotel";
+import LanguageSwitcher from "@/components/organisms/LanguageSwitcher";
+import { useT } from "@/hooks/useLocale";
 
 export default function Navbar() {
   const router = useRouter();
+  const { t } = useT();
   async function logout() {
     try {
       await apiFetch("/auth/logout", { method: "POST" });
@@ -23,10 +26,10 @@ export default function Navbar() {
   }
 
   const navItems = [
-    { href: "/admin/dashboard", label: "Dashboard", icon: HotelIcon },
-    { href: "/admin/clients", label: "Clients" },
-    { href: "/admin/rooms", label: "Rooms" },
-    { href: "/admin/stays", label: "Stays" },
+    { href: "/admin/dashboard", label: t("dashboard"), icon: HotelIcon },
+    { href: "/admin/clients", label: t("clients") },
+    { href: "/admin/rooms", label: t("rooms") },
+    { href: "/admin/stays", label: t("stays") },
   ] as const;
 
   return (
@@ -48,7 +51,7 @@ export default function Navbar() {
               <HotelIcon sx={{ fontSize: 22, color: "#fff" }} />
             </Box>
             <Typography variant="h6" fontWeight={700} color="text.primary">
-              M&apos;Sila Motel
+              {t("appName")}
             </Typography>
           </Box>
         </Link>
@@ -79,25 +82,28 @@ export default function Navbar() {
           ))}
         </Box>
 
-        <Button
-          variant="outlined"
-          onClick={logout}
-          startIcon={<HotelIcon />}
-          sx={{
-            borderColor: "#dcdad3",
-            color: "text.secondary",
-            borderRadius: 2,
-            textTransform: "none",
-            fontWeight: 500,
-            "&:hover": {
-              borderColor: "#ba1a1a",
-              color: "#ba1a1a",
-              backgroundColor: "#fff0f0",
-            },
-          }}
-        >
-          Logout
-        </Button>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+          <LanguageSwitcher />
+          <Button
+            variant="outlined"
+            onClick={logout}
+            startIcon={<HotelIcon />}
+            sx={{
+              borderColor: "#dcdad3",
+              color: "text.secondary",
+              borderRadius: 2,
+              textTransform: "none",
+              fontWeight: 500,
+              "&:hover": {
+                borderColor: "#ba1a1a",
+                color: "#ba1a1a",
+                backgroundColor: "#fff0f0",
+              },
+            }}
+          >
+            {t("logout")}
+          </Button>
+        </Box>
       </Toolbar>
     </AppBar>
   );

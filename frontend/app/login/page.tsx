@@ -10,11 +10,13 @@ import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import HotelIcon from "@mui/icons-material/Hotel";
-import { apiFetch } from "../../lib/api";
-import { setToken } from "../../lib/auth";
+import { apiFetch } from "@/lib/api";
+import { setToken } from "@/lib/auth";
+import { useT } from "@/hooks/useLocale";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export default function LoginPage() {
       setToken(res.token);
       router.push("/admin/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : t("loginFailed"));
     } finally {
       setLoading(false);
     }
@@ -57,10 +59,10 @@ export default function LoginPage() {
           <HotelIcon sx={{ fontSize: 32, color: "#fff" }} />
         </Box>
         <Typography variant="h3" fontWeight={700} gutterBottom>
-          Welcome Back
+          {t("welcomeBack")}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Sign in to manage M&apos;Sila Motel
+          {t("signInToManage")}
         </Typography>
       </Box>
 
@@ -69,7 +71,7 @@ export default function LoginPage() {
           {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
           <Box component="form" onSubmit={onSubmit} display="flex" flexDirection="column" gap={2.5}>
             <TextField
-              label="Email"
+              label={t("email")}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -79,7 +81,7 @@ export default function LoginPage() {
               inputProps={{ autoComplete: "email" }}
             />
             <TextField
-              label="Password"
+              label={t("password")}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -95,7 +97,7 @@ export default function LoginPage() {
               disabled={loading}
               sx={{ mt: 1, py: 1.5 }}
             >
-              {loading ? "Signing in…" : "Sign in"}
+              {loading ? t("signingIn") : t("signIn")}
             </Button>
           </Box>
         </CardContent>

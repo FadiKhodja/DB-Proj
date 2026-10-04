@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/hooks/useLocale";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -15,46 +16,36 @@ import FacebookIcon from "@mui/icons-material/Facebook";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import MapIcon from "@mui/icons-material/Map";
 
-const footerLinks = {
-  navigation: [
-    { href: "/register", label: "Guest Registration" },
-    { href: "/admin/dashboard", label: "Admin Dashboard" },
-    { href: "/login", label: "Staff Login" },
-  ],
-  services: [
-    { href: "/register", label: "Book a Room" },
-    { href: "/register", label: "Extended Stay" },
-    { href: "/register", label: "Group Booking" },
-    { href: "/register", label: "Special Requests" },
-  ],
-  legal: [
-    { href: "#", label: "Privacy Policy" },
-    { href: "#", label: "Terms of Service" },
-    { href: "#", label: "Cookie Policy" },
-  ],
-};
-
-const contactInfo = {
-  name: "مرقد بني حماد",
-  nameEn: "Beni Hammad Residence",
-  address: "حي العرقوب، شارع العقيد الحواس، المسيلة، الجزائر",
-  phones: ["035 36 27 61", "06 63 27 48 16"],
-  email: "contact@benihammad.dz",
-  hours: "Reception: 24/7",
-  checkIn: "Check-in: 14:00",
-  checkOut: "Check-out: 12:00",
-};
-
-const linkSx = {
-  color: "#ebe8e1",
-  textDecoration: "none",
-  "&:hover": { color: "#ffb599" },
-  display: "block",
-  lineHeight: 1.6,
-};
-
 export default function HomeFooter() {
+  const { t } = useT();
   const currentYear = new Date().getFullYear();
+
+  const footerLinks = {
+    navigation: [
+      { href: "/register", label: t("footer.guestRegistration") },
+      { href: "/admin/dashboard", label: t("footer.adminDashboard") },
+      { href: "/login", label: t("footer.staffLogin") },
+    ],
+    services: [
+      { href: "/register", label: t("footer.bookRoom") },
+      { href: "/register", label: t("footer.extendedStay") },
+      { href: "/register", label: t("footer.groupBooking") },
+      { href: "/register", label: t("footer.specialRequests") },
+    ],
+    legal: [
+      { href: "#", label: t("footer.privacyPolicy") },
+      { href: "#", label: t("footer.termsOfService") },
+      { href: "#", label: t("footer.cookiePolicy") },
+    ],
+  };
+
+  const linkSx = {
+    color: "#ebe8e1",
+    textDecoration: "none",
+    "&:hover": { color: "#ffb599" },
+    display: "block",
+    lineHeight: 1.6,
+  };
 
   return (
     <Box
@@ -86,13 +77,13 @@ export default function HomeFooter() {
                 <HotelIcon sx={{ fontSize: 28, color: "#fff" }} />
               </Box>
               <Typography variant="h5" fontWeight={700} gutterBottom color="inherit">
-                {contactInfo.name}
+                {t("appName")}
               </Typography>
               <Typography variant="body2" color="#ebe8e1" gutterBottom>
-                {contactInfo.nameEn}
+                {t("appNameEn")}
               </Typography>
               <Typography variant="body2" color="#a0a0a0" paragraph sx={{ fontStyle: "italic" }}>
-                Warm hospitality meets professional management in the heart of M&apos;Sila.
+                {t("footer.tagline")}
               </Typography>
             </Box>
 
@@ -100,13 +91,13 @@ export default function HomeFooter() {
               <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, color: "#ebe8e1" }}>
                 <LocationOnIcon sx={{ fontSize: 20, mt: 0.5, color: "#ffb599", flexShrink: 0 }} />
                 <Typography variant="body2" sx={{ lineHeight: 1.6 }}>
-                  {contactInfo.address}
+                  {t("footer.address")}
                 </Typography>
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
                 <PhoneIcon sx={{ fontSize: 20, color: "#ffb599", flexShrink: 0 }} />
                 <Box>
-                  {contactInfo.phones.map((phone, i) => (
+                  {t("footer.phones").split(" / ").map((phone, i) => (
                     <Typography key={i} variant="body2" sx={{ lineHeight: 1.6 }}>
                       <Link href={`tel:${phone.replace(/\s/g, "")}`} style={linkSx as React.CSSProperties}>
                         {phone}
@@ -118,16 +109,18 @@ export default function HomeFooter() {
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
                 <EmailIcon sx={{ fontSize: 20, color: "#ffb599", flexShrink: 0 }} />
                 <Typography variant="body2" sx={{ lineHeight: 1.6 }}>
-                  <Link href={`mailto:${contactInfo.email}`} style={linkSx as React.CSSProperties}>
-                    {contactInfo.email}
+                  <Link href={`mailto:${t("footer.email")}`} style={linkSx as React.CSSProperties}>
+                    {t("footer.email")}
                   </Link>
                 </Typography>
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
                 <AccessTimeIcon sx={{ fontSize: 20, color: "#ffb599", flexShrink: 0 }} />
                 <Box>
-                  <Typography variant="body2" sx={{ lineHeight: 1.6 }}>{contactInfo.hours}</Typography>
-                  <Typography variant="body2" sx={{ lineHeight: 1.6, color: "#a0a0a0" }}>{contactInfo.checkIn} · {contactInfo.checkOut}</Typography>
+                  <Typography variant="body2" sx={{ lineHeight: 1.6 }}>{t("footer.hours")}</Typography>
+                  <Typography variant="body2" sx={{ lineHeight: 1.6, color: "#a0a0a0" }}>
+                    {t("footer.checkInTime")} · {t("footer.checkOutTime")}
+                  </Typography>
                 </Box>
               </Box>
             </Stack>
@@ -135,7 +128,7 @@ export default function HomeFooter() {
 
           <Grid item xs={12} sm={6} lg={2}>
             <Typography variant="h6" fontWeight={700} color="inherit" gutterBottom>
-              Quick Links
+              {t("footer.quickLinks")}
             </Typography>
             <Stack spacing={1.5}>
               {footerLinks.navigation.map((link) => (
@@ -148,7 +141,7 @@ export default function HomeFooter() {
 
           <Grid item xs={12} sm={6} lg={2}>
             <Typography variant="h6" fontWeight={700} color="inherit" gutterBottom>
-              Services
+              {t("footer.services")}
             </Typography>
             <Stack spacing={1.5}>
               {footerLinks.services.map((link) => (
@@ -161,7 +154,7 @@ export default function HomeFooter() {
 
           <Grid item xs={12} sm={6} lg={2}>
             <Typography variant="h6" fontWeight={700} color="inherit" gutterBottom>
-              Legal
+              {t("footer.legal")}
             </Typography>
             <Stack spacing={1.5}>
               {footerLinks.legal.map((link) => (
@@ -174,16 +167,16 @@ export default function HomeFooter() {
 
           <Grid item xs={12} sm={6} lg={2}>
             <Typography variant="h6" fontWeight={700} color="inherit" gutterBottom>
-              Connect
+              {t("footer.connect")}
             </Typography>
             <Stack spacing={1.5}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
                 <FacebookIcon sx={{ fontSize: 24, color: "#ffb599" }} />
-                <Typography variant="body2">Facebook</Typography>
+                <Typography variant="body2">{t("footer.facebook")}</Typography>
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
                 <WhatsAppIcon sx={{ fontSize: 24, color: "#44d62c" }} />
-                <Typography variant="body2">WhatsApp</Typography>
+                <Typography variant="body2">{t("footer.whatsapp")}</Typography>
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
                 <MapIcon sx={{ fontSize: 24, color: "#ffb599" }} />
@@ -194,7 +187,7 @@ export default function HomeFooter() {
                     rel="noopener noreferrer"
                     style={linkSx as React.CSSProperties}
                   >
-                    View on Maps
+                    {t("footer.viewOnMaps")}
                   </Link>
                 </Typography>
               </Box>
@@ -206,14 +199,14 @@ export default function HomeFooter() {
 
         <Stack direction={{ xs: "column", md: "row" }} justifyContent="space-between" alignItems="center" spacing={3} flexWrap="wrap">
           <Typography variant="body2" color="#a0a0a0">
-            © {currentYear} {contactInfo.name}. All rights reserved.
+            {t("footer.copyright", { year: currentYear })}
           </Typography>
           <Typography variant="caption" color="#777">
-            Built for Motel El Hodna in M&apos;Sila, Algeria
+            {t("footer.builtFor")}
           </Typography>
           <Stack direction="row" spacing={2}>
             <Typography variant="caption" color="#777">
-              Owner: Ben Halima
+              {t("footer.owner")}
             </Typography>
           </Stack>
         </Stack>

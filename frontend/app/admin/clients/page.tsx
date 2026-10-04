@@ -1,188 +1,170 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
+import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
+import TextField from "@mui/material/TextField";
 import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
-import TableCell from "@mui/material/TableCell";
-import TableBody from "@mui/material/TableBody";
 import TablePagination from "@mui/material/TablePagination";
 import Alert from "@mui/material/Alert";
+import { useT } from "@/hooks/useLocale";
+import type { Client, Paginated } from "@/types";
+import { apiFetch } from "@/lib/api";
 import Link from "next/link";
-import AdminLayout from "../../../components/templates/AdminLayout";
-import SearchField from "../../../components/molecules/SearchField";
-import Loading from "../../../components/atoms/Loading";
-import EmptyState from "../../../components/atoms/EmptyState";
-import { useAuthGuard } from "../../../hooks/useAuthGuard";
-import { apiFetch } from "../../../lib/api";
-import type { Client, Paginated } from "../../../types";
-import PeopleIcon from "@mui/icons-material/People";
-import AddIcon from "@mui/icons-material/Add";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 
 export default function ClientsPage() {
-  const ready = useAuthGuard();
-  const [q, setQ] = useState("");
+  const { t, tEnum, formatDate } = useT();
+  const [clients, setClients] = useState<Client[]>([]);
+  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(20);
-  const [data, setData] = useState<Paginated<Client> | null>(null);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
+  const fetchClients = async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setError(null);
-      const res = await apiFetch<Paginated<Client>>("/clients", { params: { q, page: page + 1, limit: rowsPerPage } });
-      setData(res);
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to load clients");
+      const params = new URLSearchParams();
+      params.set("page", String(page + 1));
+      params.set("limit", String(rowsPerPage));
+      if (search.trim()) params.set("search", search.trim());
+      const res = await apiFetch<Paginated<Client>>(`/clients?${params.toString()}`);
+      setClients(res.data);
+      setTotal(res.meta.total);
+    } catch {
+      setError(t("loadFailed"));
+    } finally {
+      setLoading(false);
     }
-  }, [q, page, rowsPerPage]);
+  };
 
   useEffect(() => {
-    if (ready) load();
-  }, [ready, load]);
+    fetchClients();
+  }, [page, rowsPerPage, search]);
 
-  if (!ready) return <Loading />;
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setPage(0);
+  };
+
+  const handlePageChange = (_: unknown, newPage: number) => setPage(newPage);
+  const handleRowsPerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setRowsPerPage(Number(e.target.value));
+    setPage(0);
+  };
 
   return (
-    <AdminLayout>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={4} flexWrap="wrap" gap={2}>
+    <Container maxWidth="xl" sx={{ py: 4 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 4, flexWrap: "wrap", gap: 2 }}>
         <Box>
-          <Typography variant="h3" fontWeight={700} gutterBottom>
-            Clients
+          <Typography variant="h3" gutterBottom>
+            {t("clients")}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Manage guest records and stay history
+            {t("clientsSubtitle")}
           </Typography>
         </Box>
-        <Button variant="contained" component={Link} href="/register" startIcon={<AddIcon />}>
-          New Registration
+        <Button variant="contained" startIcon={<PersonAddIcon />} component={Link} href="/register">
+          {t("newRegistration")}
         </Button>
       </Box>
 
-      <Card variant="elevation" sx={{ mb: 3 }}>
-        <CardContent sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-          <SearchField
-            value={q}
-            onChange={(v) => {
-              setQ(v);
-              setPage(0);
-            }}
-            placeholder="Search name, phone, document…"
-            sx={{ minWidth: 300, flexGrow: 1 }}
-          />
-        </CardContent>
-      </Card>
-
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-      {!data && !error && <Loading />}
-      {data && data.data.length === 0 && (
-        <Card variant="elevation">
-          <CardContent sx={{ py: 6, textAlign: "center" }}>
-            <PeopleIcon sx={{ fontSize: 48, color: "#dcdad3", mb: 2 }} />
-            <Typography variant="h6" color="text.secondary" gutterBottom>
-              No clients found
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {q ? "Try adjusting your search" : "No clients registered yet"}
-            </Typography>
-          </CardContent>
-        </Card>
-      )}
-      {data && data.data.length > 0 && (
-        <Card variant="elevation">
-          <Box sx={{ overflowX: "auto" }}>
+
+      <Box sx={{ mb: 3 }}>
+        <TextField
+          placeholder={t("searchPlaceholder")}
+          value={search}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          size="small"
+          sx={{ minWidth: 280 }}
+          InputProps={{
+            startAdornment: (
+              <span style={{ color: "#53433d", display: "flex", alignItems: "center" }}>🔍</span>
+            ),
+          }}
+        />
+      </Box>
+
+      {loading ? (
+        <Box display="flex" justifyContent="center" py={6}>Loading...</Box>
+      ) : total === 0 ? (
+        <Box textAlign="center" py={6}>
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            {search ? t("noClientsFound") : t("noClientsYet")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ display: "block" }}>
+            {search ? t("adjustSearch") : t("adjustSearch")}
+          </Typography>
+        </Box>
+      ) : (
+        <>
+          <TableContainer>
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Guest</TableCell>
-                  <TableCell>Document</TableCell>
-                  <TableCell>Phone</TableCell>
-                  <TableCell>Stays</TableCell>
-                  <TableCell>Registered</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell>{t("guest")}</TableCell>
+                  <TableCell>{t("document")}</TableCell>
+                  <TableCell>{t("phone")}</TableCell>
+                  <TableCell>{t("stays")}</TableCell>
+                  <TableCell>{t("registered")}</TableCell>
+                  <TableCell sx={{ textAlign: "right" }}>{t("actions")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {data.data.map((c) => (
+                {clients.map((c) => (
                   <TableRow key={c._id} hover>
                     <TableCell>
-                      <Box display="flex" alignItems="center" gap={2}>
-                        <Box
-                          sx={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: "50%",
-                            backgroundColor: "#fff5f0",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            color: "#6f331a",
-                            fontWeight: 600,
-                            fontSize: "0.875rem",
-                          }}
-                        >
-                          {c.firstName?.[0]}{c.lastName?.[0]}
-                        </Box>
-                        <Box>
-                          <Typography variant="body2" fontWeight={500}>
-                            {c.firstName} {c.lastName}
-                          </Typography>
-                        </Box>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Typography variant="body2" fontWeight={600} color="text.primary">
+                          {c.firstName} {c.lastName}
+                        </Typography>
                       </Box>
                     </TableCell>
                     <TableCell>
-                      <Typography variant="body2" color="text.secondary">
-                        {c.documentType} {c.documentNumber}
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <span>{tEnum.documentType(c.documentType)}</span>
+                        <Typography variant="body2" color="text.secondary">{c.documentNumber}</Typography>
+                      </Box>
+                    </TableCell>
+                    <TableCell>{c.phone ?? t("notProvided")}</TableCell>
+                    <TableCell>{c._id ? "—" : "0"}</TableCell>
+                    <TableCell>
+                      <Typography variant="body2" color="text.primary">
+                        {formatDate(c.createdAt)}
                       </Typography>
                     </TableCell>
-                    <TableCell>{c.phone ?? "—"}</TableCell>
-                    <TableCell>
-                      <Box
-                        component="span"
-                        sx={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          px: 1.5,
-                          py: 0.5,
-                          borderRadius: "9999px",
-                          fontSize: "0.7rem",
-                          fontWeight: 600,
-                          backgroundColor: "#ebe8e1",
-                          color: "#53433d",
-                        }}
-                      >
-                        View history
-                      </Box>
-                    </TableCell>
-                    <TableCell>{new Date(c.createdAt).toLocaleDateString()}</TableCell>
-                    <TableCell align="right">
-                      <Button size="small" component={Link} href={`/admin/clients/${c._id}`}>
-                        View
+                    <TableCell sx={{ textAlign: "right" }}>
+                      <Button size="small" component={Link} href={`/admin/clients/${c._id}`} startIcon={<VisibilityIcon />}>
+                        {t("view")}
                       </Button>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </Box>
+          </TableContainer>
           <TablePagination
-            component="div"
-            count={data.meta.total}
-            page={page}
+            count={total}
             rowsPerPage={rowsPerPage}
-            onPageChange={(_, p) => setPage(p)}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0);
-            }}
-            sx={{ px: 3, pb: 2 }}
+            page={page}
+            onPageChange={handlePageChange}
+            onRowsPerPageChange={handleRowsPerPageChange}
+            labelRowsPerPage={t("mui.tablePagination.rowsPerPage")}
+            labelDisplayedRows={({ from, to, count }) => t("mui.tablePagination.displayedRows", { from, to, count })}
           />
-        </Card>
+        </>
       )}
-    </AdminLayout>
+    </Container>
   );
 }

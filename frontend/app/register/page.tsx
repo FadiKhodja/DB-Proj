@@ -13,20 +13,14 @@ import Box from "@mui/material/Box";
 import InputAdornment from "@mui/material/InputAdornment";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import HotelIcon from "@mui/icons-material/Hotel";
-import { API_URL, ApiError } from "../../lib/api";
-import type { Room } from "../../types";
+import { API_URL, ApiError } from "@/lib/api";
+import type { Room } from "@/types";
+import { useT } from "@/hooks/useLocale";
 
 const documentTypes = ["NATIONAL_ID", "PASSPORT", "DRIVING_LICENSE", "RESIDENCE_CARD", "OTHER"] as const;
 
-const documentLabels: Record<string, string> = {
-  NATIONAL_ID: "National ID",
-  PASSPORT: "Passport",
-  DRIVING_LICENSE: "Driving License",
-  RESIDENCE_CARD: "Residence Card",
-  OTHER: "Other",
-};
-
 export default function RegisterPage() {
+  const { t, tEnum } = useT();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -71,8 +65,8 @@ export default function RegisterPage() {
       if (file) fd.set("documentImage", file);
       const res = await fetch(`${API_URL}/registration`, { method: "POST", body: fd });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new ApiError(body.message ?? "Registration failed", res.status, body);
-      setSuccess(body.message ?? "Registration successful!");
+      if (!res.ok) throw new ApiError(body.message ?? t("registrationFailed"), res.status, body);
+      setSuccess(body.message ?? t("registrationSuccessful"));
       setForm({
         firstName: "",
         lastName: "",
@@ -90,7 +84,7 @@ export default function RegisterPage() {
       });
       setFile(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      setError(err instanceof Error ? err.message : t("registrationFailed"));
     } finally {
       setLoading(false);
     }
@@ -117,10 +111,10 @@ export default function RegisterPage() {
           <HotelIcon sx={{ fontSize: 28, color: "#fff" }} />
         </Box>
         <Typography variant="h3" fontWeight={700} gutterBottom>
-          Client Registration
+          {t("registration")}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          M&apos;Sila Motel — Mobile-friendly check-in
+          {t("mobileFriendlyCheckIn")}
         </Typography>
       </Box>
 
@@ -132,12 +126,12 @@ export default function RegisterPage() {
           <Box component="form" onSubmit={onSubmit}>
             <Stack spacing={3}>
               <Typography variant="h6" fontWeight={600} color="text.primary" sx={{ mb: 1, pb: 1, borderBottom: "1px solid #ebe8e1" }}>
-                Personal Information
+                {t("personalInformation")}
               </Typography>
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                 <TextField
-                  label="First name"
+                  label={t("firstName")}
                   value={form.firstName}
                   onChange={(e) => update("firstName", e.target.value)}
                   required
@@ -145,7 +139,7 @@ export default function RegisterPage() {
                   autoComplete="given-name"
                 />
                 <TextField
-                  label="Last name"
+                  label={t("lastName")}
                   value={form.lastName}
                   onChange={(e) => update("lastName", e.target.value)}
                   required
@@ -156,7 +150,7 @@ export default function RegisterPage() {
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                 <TextField
-                  label="Date of birth"
+                  label={t("dateOfBirth")}
                   type="date"
                   value={form.dateOfBirth}
                   onChange={(e) => update("dateOfBirth", e.target.value)}
@@ -165,7 +159,7 @@ export default function RegisterPage() {
                   autoComplete="bday"
                 />
                 <TextField
-                  label="Place of birth"
+                  label={t("placeOfBirth")}
                   value={form.placeOfBirth}
                   onChange={(e) => update("placeOfBirth", e.target.value)}
                   fullWidth
@@ -174,14 +168,14 @@ export default function RegisterPage() {
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                 <TextField
-                  label="Nationality"
+                  label={t("nationality")}
                   value={form.nationality}
                   onChange={(e) => update("nationality", e.target.value)}
                   fullWidth
                   autoComplete="country-name"
                 />
                 <TextField
-                  label="Phone"
+                  label={t("phone")}
                   value={form.phone}
                   onChange={(e) => update("phone", e.target.value)}
                   fullWidth
@@ -191,7 +185,7 @@ export default function RegisterPage() {
               </Stack>
 
               <TextField
-                label="Address"
+                label={t("address")}
                 value={form.address}
                 onChange={(e) => update("address", e.target.value)}
                 fullWidth
@@ -199,25 +193,25 @@ export default function RegisterPage() {
               />
 
               <Typography variant="h6" fontWeight={600} color="text.primary" sx={{ mt: 2, mb: 1, pb: 1, borderBottom: "1px solid #ebe8e1" }}>
-                Identity Document
+                {t("identityDocument")}
               </Typography>
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                 <TextField
                   select
-                  label="Document type"
+                  label={t("documentType")}
                   value={form.documentType}
                   onChange={(e) => update("documentType", e.target.value)}
                   fullWidth
                 >
-                  {documentTypes.map((t) => (
-                    <MenuItem key={t} value={t}>
-                      {documentLabels[t] || t.replace(/_/g, " ")}
+                  {documentTypes.map((dt) => (
+                    <MenuItem key={dt} value={dt}>
+                      {tEnum.documentType(dt)}
                     </MenuItem>
                   ))}
                 </TextField>
                 <TextField
-                  label="Document number"
+                  label={t("documentNumber")}
                   value={form.documentNumber}
                   onChange={(e) => update("documentNumber", e.target.value)}
                   required
@@ -227,7 +221,7 @@ export default function RegisterPage() {
 
               <Box>
                 <Typography variant="body2" color="text.secondary" mb={1}>
-                  Document photo (optional, JPEG/PNG/WebP, max 5MB)
+                  {t("documentPhotoOptional")}
                 </Typography>
                 <Box
                   component="label"
@@ -256,35 +250,35 @@ export default function RegisterPage() {
                   />
                   <AttachFileIcon sx={{ color: file ? "#6f331a" : "#53433d" }} />
                   <Typography variant="body2" color={file ? "primary.main" : "text.secondary"}>
-                    {file ? file.name : "Choose file or drag here"}
+                    {file ? file.name : t("chooseFileOrDrag")}
                   </Typography>
                 </Box>
               </Box>
 
               <Typography variant="h6" fontWeight={600} color="text.primary" sx={{ mt: 2, mb: 1, pb: 1, borderBottom: "1px solid #ebe8e1" }}>
-                Stay Details
+                {t("stayDetails")}
               </Typography>
 
               <TextField
                 select
-                label="Available Room"
+                label={t("availableRoom")}
                 value={form.roomId}
                 onChange={(e) => update("roomId", e.target.value)}
                 required
                 fullWidth
                 error={availableRooms.length === 0}
-                helperText={availableRooms.length === 0 ? "No rooms available" : undefined}
+                helperText={availableRooms.length === 0 ? t("noRoomsAvailable") : undefined}
               >
                 {availableRooms.map((r) => (
                   <MenuItem key={r._id} value={r._id}>
-                    Room {r.roomNumber} — {r.type} · Capacity {r.capacity}
+                    {t("roomOption", { roomNumber: r.roomNumber, type: tEnum.roomType(r.type), capacity: r.capacity })}
                   </MenuItem>
                 ))}
               </TextField>
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                 <TextField
-                  label="Check-in"
+                  label={t("checkIn")}
                   type="date"
                   value={form.checkIn}
                   onChange={(e) => update("checkIn", e.target.value)}
@@ -293,7 +287,7 @@ export default function RegisterPage() {
                   fullWidth
                 />
                 <TextField
-                  label="Expected check-out"
+                  label={t("expectedCheckOut")}
                   type="date"
                   value={form.expectedCheckOut}
                   onChange={(e) => update("expectedCheckOut", e.target.value)}
@@ -304,7 +298,7 @@ export default function RegisterPage() {
               </Stack>
 
               <TextField
-                label="Notes"
+                label={t("notes")}
                 value={form.notes}
                 onChange={(e) => update("notes", e.target.value)}
                 multiline
@@ -320,11 +314,11 @@ export default function RegisterPage() {
                 sx={{ mt: 1, py: 1.5, width: "100%" }}
                 startIcon={<HotelIcon />}
               >
-                {loading ? "Submitting…" : "Submit Registration"}
+                {loading ? t("submitting") : t("submitRegistration")}
               </Button>
 
               <Typography variant="caption" color="text.secondary" display="block" textAlign="center">
-                Returning clients are detected by document number — no duplicate record will be created.
+                {t("returningClientNote")}
               </Typography>
             </Stack>
           </Box>

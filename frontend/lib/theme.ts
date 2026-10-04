@@ -34,7 +34,7 @@ declare module "@mui/material/styles" {
   }
 }
 
-const theme = createTheme({
+const baseTheme = createTheme({
   palette: {
     primary: {
       main: "#6f331a",
@@ -83,42 +83,42 @@ const theme = createTheme({
     borderRadius: 8,
   },
   typography: {
-    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    fontFamilyHeading: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontFamily: 'Inter, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontFamilyHeading: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     h1: {
-      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontSize: "2rem",
       fontWeight: 700,
       lineHeight: 1.25,
       letterSpacing: "-0.02em",
     },
     h2: {
-      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontSize: "1.5rem",
       fontWeight: 600,
       lineHeight: 1.33,
       letterSpacing: "-0.01em",
     },
     h3: {
-      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontSize: "1.25rem",
       fontWeight: 600,
       lineHeight: 1.4,
     },
     h4: {
-      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontSize: "1.125rem",
       fontWeight: 600,
       lineHeight: 1.4,
     },
     h5: {
-      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontSize: "1rem",
       fontWeight: 600,
       lineHeight: 1.5,
     },
     h6: {
-      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontSize: "0.875rem",
       fontWeight: 600,
       lineHeight: 1.5,
@@ -134,7 +134,7 @@ const theme = createTheme({
       fontWeight: 400,
     },
     button: {
-      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       fontSize: "0.875rem",
       fontWeight: 600,
       lineHeight: 1.5,
@@ -197,6 +197,13 @@ const theme = createTheme({
             fontWeight: "200 800",
             fontDisplay: "swap",
             src: 'url("https://fonts.gstatic.com/s/plusjakartasans/v12/XLYgIZ1JhQKeWk6oErDRDPU79P8FOhiGGZbHPA.woff2") format("woff2")',
+          },
+          {
+            fontFamily: "Cairo",
+            fontStyle: "normal",
+            fontWeight: "200 900",
+            fontDisplay: "swap",
+            src: 'url("https://fonts.gstatic.com/s/cairo/v22/SLXRc1nY6HkvalI61gXfFQ.woff2") format("woff2")',
           },
         ],
         html: {
@@ -399,7 +406,7 @@ const theme = createTheme({
         root: {
           backgroundColor: "#fcf9f2",
           "& .MuiTableCell-head": {
-            fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
             fontWeight: 600,
             fontSize: "0.75rem",
             color: "#53433d",
@@ -488,7 +495,7 @@ const theme = createTheme({
     MuiDialogTitle: {
       styleOverrides: {
         root: {
-          fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
           fontSize: "1.125rem",
           fontWeight: 600,
           padding: "20px 24px 8px",
@@ -522,7 +529,7 @@ const theme = createTheme({
     MuiTab: {
       styleOverrides: {
         root: {
-          fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontFamily: 'Plus Jakarta Sans, "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
           fontWeight: 500,
           fontSize: "0.875rem",
           textTransform: "none",
@@ -589,4 +596,16 @@ const theme = createTheme({
   },
 });
 
-export default theme;
+export function createDirectionalTheme(direction: "ltr" | "rtl") {
+  return createTheme(baseTheme, {
+    direction,
+    typography: direction === "rtl"
+      ? {
+          fontFamily: '"Cairo", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontFamilyHeading: '"Cairo", Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        }
+      : {},
+  });
+}
+
+export default baseTheme;

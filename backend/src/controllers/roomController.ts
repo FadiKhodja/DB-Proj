@@ -27,7 +27,7 @@ export async function getRoom(req: Request, res: Response, next: NextFunction): 
   try {
     const room = await Room.findById(req.params.id).lean();
     if (!room) {
-      res.status(404).json({ message: "Room not found" });
+      res.status(404).json({ message: "Room not found", code: "ROOM_NOT_FOUND" });
       return;
     }
     const activeStay = await Stay.findOne({ roomId: room._id, status: { $in: ["RESERVED", "ACTIVE"] } })
@@ -54,7 +54,7 @@ export async function createRoom(req: Request, res: Response, next: NextFunction
     res.status(201).json(room);
   } catch (err) {
     if (err && typeof err === "object" && "code" in err && (err as { code: number }).code === 11000) {
-      res.status(409).json({ message: "Room number already exists" });
+      res.status(409).json({ message: "Room number already exists", code: "ROOM_NUMBER_EXISTS" });
       return;
     }
     next(err);
@@ -66,7 +66,7 @@ export async function updateRoom(req: Request, res: Response, next: NextFunction
     const data = updateRoomSchema.parse(req.body);
     const room = await Room.findById(req.params.id);
     if (!room) {
-      res.status(404).json({ message: "Room not found" });
+      res.status(404).json({ message: "Room not found", code: "ROOM_NOT_FOUND" });
       return;
     }
     if (data.roomNumber !== undefined) room.roomNumber = data.roomNumber;
@@ -80,7 +80,7 @@ export async function updateRoom(req: Request, res: Response, next: NextFunction
     res.json(room);
   } catch (err) {
     if (err && typeof err === "object" && "code" in err && (err as { code: number }).code === 11000) {
-      res.status(409).json({ message: "Room number already exists" });
+      res.status(409).json({ message: "Room number already exists", code: "ROOM_NUMBER_EXISTS" });
       return;
     }
     next(err);
@@ -91,12 +91,12 @@ export async function deleteRoom(req: Request, res: Response, next: NextFunction
   try {
     const room = await Room.findById(req.params.id);
     if (!room) {
-      res.status(404).json({ message: "Room not found" });
+      res.status(404).json({ message: "Room not found", code: "ROOM_NOT_FOUND" });
       return;
     }
     const hasStays = await Stay.exists({ roomId: room._id });
     if (hasStays) {
-      res.status(409).json({ message: "Cannot delete room with stay history. Set status to MAINTENANCE instead." });
+      res.status(409).json({ message: "Cannot delete room with stay history. Set status to MAINTENANCE instead.", code: "ROOM_HAS_HISTORY" });
       return;
     }
     await room.deleteOne();
