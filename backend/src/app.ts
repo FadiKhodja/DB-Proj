@@ -34,9 +34,18 @@ export function createApp(): express.Express {
 
   // Rate limit auth & registration more strictly
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false });
+  const meLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false });
   const uploadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false });
-  const generalLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false });
-  app.use("/api/auth", authLimiter);
+  const generalLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 120,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => req.path.startsWith("/auth") || req.path.startsWith("/registration"),
+  });
+  app.use("/api/auth/login", authLimiter);
+  app.use("/api/auth/logout", authLimiter);
+  app.use("/api/auth/me", meLimiter);
   app.use("/api/registration", uploadLimiter);
   app.use("/api", generalLimiter);
 
