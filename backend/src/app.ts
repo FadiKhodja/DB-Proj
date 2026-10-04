@@ -1,0 +1,53 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+import cookieParser from "cookie-parser";
+import rateLimit from "express-rate-limit";
+
+import { env } from "./config/env";
+import { errorHandler, notFound } from "./middleware/errorHandler";
+
+import authRoutes from "./routes/auth";
+import clientRoutes from "./routes/clients";
+import roomRoutes from "./routes/rooms";
+import stayRoutes from "./routes/stays";
+import registrationRoutes from "./routes/registration";
+import dashboardRoutes from "./routes/dashboard";
+
+export function createApp(): express.Express {
+  const app = express();
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.corsOrigins,
+      credentials: true,
+    })
+  );
+  app.use(morgan(env.isProd ? "combined" : "dev"));
+  app.use(cookieParser());
+  app.use(express.json({ limit: "10mb" }));
+  app.use(express.urlencoded({ extended: true }));
+
+  // Rate limit auth & registration more strictly
+  const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 50, standardHeaders: true, legacyHeaders: false });
+  const generalLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false });
+  app.use("/api/auth", authLimiter);
+  app.use("/api/registration", authLimiter);
+  app.use("/api", generalLimiter);
+
+  app.get("/api/health", (_req, res) => res.json({ status: "ok", timestamp: new Date().toISOString() }));
+
+  app.use("/api/auth", authRoutes);
+  app.use("/api/clients", clientRoutes);
+  app.use("/api/rooms", roomRoutes);
+  app.use("/api/stays", stayRoutes);
+  app.use("/api/registration", registrationRoutes);
+  app.use("/api/dashboard", dashboardRoutes);
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+}
