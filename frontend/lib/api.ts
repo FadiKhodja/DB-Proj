@@ -1,0 +1,58 @@
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+
+type FetchOptions = RequestInit & { params?: Record<string, string | number | boolean | undefined> };
+
+function buildUrl(path: string, params?: FetchOptions["params"]): string {
+  const url = new URL(`${API_URL}${path.startsWith("/") ? path : `/${path}`}`);
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
+    }
+  }
+  return url.toString();
+}
+
+function getAuthHeader(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
+  const { params, headers, ...init } = options;
+  const res = await fetch(buildUrl(path, params), {
+    ...init,
+    headers: { "Content-Type": "application/json", ...getAuthHeader(), ...(headers as Record<string, string>) },
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ message: res.statusText }));
+    throw new ApiError(body.message ?? "Request failed", res.status, body);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
+  const res = await fetch(buildUrl(path), {
+    method: "POST",
+    headers: { ...getAuthHeader() },
+    body: formData,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ message: res.statusText }));
+    throw new ApiError(body.message ?? "Upload failed", res.status, body);
+  }
+  return res.json() as Promise<T>;
+}
+
+export class ApiError extends Error {
+  status: number;
+  body: unknown;
+  constructor(message: string, status: number, body: unknown) {
+    super(message);
+    this.status = status;
+    this.body = body;
+  }
+}
+
+export { API_URL };
