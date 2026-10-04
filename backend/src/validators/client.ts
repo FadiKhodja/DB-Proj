@@ -5,7 +5,7 @@ export const documentTypes = ["NATIONAL_ID", "PASSPORT", "DRIVING_LICENSE", "RES
 export const createClientSchema = z.object({
   firstName: z.string().trim().min(1).max(100),
   lastName: z.string().trim().min(1).max(100),
-  dateOfBirth: z.coerce.date().optional().nullable(),
+  dateOfBirth: z.coerce.date().optional().nullable().refine((d) => !d || d <= new Date(), { message: "Date of birth cannot be in the future" }),
   placeOfBirth: z.string().trim().max(120).optional().nullable(),
   nationality: z.string().trim().max(80).optional().nullable(),
   phone: z.string().trim().max(30).optional().nullable(),

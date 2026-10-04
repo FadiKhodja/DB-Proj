@@ -10,8 +10,8 @@ function required(key: string, fallback?: string): string {
 export const env = {
   port: parseInt(process.env.PORT ?? "5000", 10),
   nodeEnv: process.env.NODE_ENV ?? "development",
-  mongodbUri: required("MONGODB_URI", "mongodb://localhost:27017/msila-motel"),
-  jwtSecret: required("JWT_SECRET", "dev-only-change-me-in-production-please-rotate"),
+  mongodbUri: required("MONGODB_URI"),
+  jwtSecret: required("JWT_SECRET"),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "7d",
   bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS ?? "10", 10),
   cloudinary: {

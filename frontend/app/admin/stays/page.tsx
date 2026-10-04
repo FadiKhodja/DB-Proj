@@ -135,7 +135,7 @@ export default function StaysPage() {
                       <TableCell>
                         <Stack direction="row" spacing={0.5}>
                           {s.status === "RESERVED" && <Button size="small" onClick={() => setConfirm({ id: s._id, action: "check-in", label: `Check in ${client?.firstName ?? "client"}?` })}>Check in</Button>}
-                          {(s.status === "RESERVED" || s.status === "ACTIVE") && <Button size="small" color="success" onClick={() => setConfirm({ id: s._id, action: "check-out", label: `Check out ${client?.firstName ?? "client"}?` })}>Check out</Button>}
+                          {s.status === "ACTIVE" && <Button size="small" color="success" onClick={() => setConfirm({ id: s._id, action: "check-out", label: `Check out ${client?.firstName ?? "client"} from Room ${room?.roomNumber ?? "?"}?` })}>Check out</Button>}
                           {s.status === "RESERVED" && <Button size="small" color="error" onClick={() => setConfirm({ id: s._id, action: "cancel", label: `Cancel stay for ${client?.firstName ?? "client"}?` })}>Cancel</Button>}
                         </Stack>
                       </TableCell>

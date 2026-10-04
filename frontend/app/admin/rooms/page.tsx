@@ -21,7 +21,7 @@ import { RoomStatusBadge } from "../../../components/atoms/StatusBadge";
 import ConfirmDialog from "../../../components/molecules/ConfirmDialog";
 import { useAuthGuard } from "../../../hooks/useAuthGuard";
 import { apiFetch } from "../../../lib/api";
-import type { Room, Paginated } from "../../../types";
+import type { Room, Paginated, Stay, Client } from "../../../types";
 
 const roomTypes = ["SINGLE", "DOUBLE", "TRIPLE", "SUITE", "OTHER"] as const;
 const roomStatuses = ["AVAILABLE", "OCCUPIED", "MAINTENANCE"] as const;
@@ -36,11 +36,23 @@ export default function RoomsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Room | null>(null);
   const [form, setForm] = useState({ roomNumber: "", type: "DOUBLE", capacity: 2, floor: 1, status: "AVAILABLE", description: "" });
   const [saving, setSaving] = useState(false);
+  const [occupants, setOccupants] = useState<Record<string, { clientName: string; stayId: string }>>({});
 
   const load = useCallback(async () => {
     try {
       const res = await apiFetch<Paginated<Room>>("/rooms", { params: { status: filterStatus || undefined, limit: 100 } });
       setData(res);
+      // Fetch active stays to show occupants
+      const staysRes = await apiFetch<Paginated<Stay>>("/stays", { params: { status: "ACTIVE", limit: 200 } });
+      const occ: Record<string, { clientName: string; stayId: string }> = {};
+      staysRes.data.forEach((s) => {
+        const roomId = typeof s.roomId === "string" ? s.roomId : s.roomId._id;
+        const client = typeof s.clientId === "string" ? null : s.clientId;
+        if (client?.firstName || client?.lastName) {
+          occ[roomId] = { clientName: `${client.firstName} ${client.lastName}`, stayId: s._id };
+        }
+      });
+      setOccupants(occ);
     } catch (e: unknown) { setError(e instanceof Error ? e.message : "Failed to load rooms"); }
   }, [filterStatus]);
 
@@ -86,24 +98,32 @@ export default function RoomsPage() {
       {data && data.data.length === 0 && <EmptyState message="No rooms found." />}
       {data && data.data.length > 0 && (
         <Grid container spacing={2}>
-          {data.data.map((r) => (
-            <Grid item xs={12} sm={6} md={4} key={r._id}>
-              <Card variant="outlined" sx={{ height: "100%" }}>
-                <CardContent>
-                  <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
-                    <Typography variant="subtitle1" fontWeight={700}>Room {r.roomNumber}</Typography>
-                    <RoomStatusBadge status={r.status} />
-                  </Box>
-                  <Typography variant="body2" color="text.secondary">{r.type} · Capacity {r.capacity} · Floor {r.floor ?? "—"}</Typography>
-                  {r.description && <Typography variant="body2" color="text.secondary" mt={1}>{r.description}</Typography>}
-                  <Box display="flex" gap={1} mt={2}>
-                    <Button size="small" onClick={() => openEdit(r)}>Edit</Button>
-                    <Button size="small" color="error" onClick={() => setDeleteTarget(r)}>Delete</Button>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
+          {data.data.map((r) => {
+            const occ = occupants[r._id];
+            return (
+              <Grid item xs={12} sm={6} md={4} key={r._id}>
+                <Card variant="outlined" sx={{ height: "100%" }}>
+                  <CardContent>
+                    <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                      <Typography variant="subtitle1" fontWeight={700}>Room {r.roomNumber}</Typography>
+                      <RoomStatusBadge status={r.status} />
+                    </Box>
+                    <Typography variant="body2" color="text.secondary">{r.type} · Capacity {r.capacity} · Floor {r.floor ?? "—"}</Typography>
+                    {occ && (
+                      <Typography variant="body2" color="primary" mt={1} fontWeight={600}>
+                        Occupied by: {occ.clientName}
+                      </Typography>
+                    )}
+                    {r.description && <Typography variant="body2" color="text.secondary" mt={1}>{r.description}</Typography>}
+                    <Box display="flex" gap={1} mt={2}>
+                      <Button size="small" onClick={() => openEdit(r)}>Edit</Button>
+                      <Button size="small" color="error" onClick={() => setDeleteTarget(r)}>Delete</Button>
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Grid>
+            );
+          })}
         </Grid>
       )}
 

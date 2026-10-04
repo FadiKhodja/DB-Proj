@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { Types } from "mongoose";
 
 export const stayStatuses = ["RESERVED", "ACTIVE", "COMPLETED", "CANCELLED"] as const;
 
+const objectId = z.string().refine((v) => Types.ObjectId.isValid(v), { message: "Invalid ObjectId" });
+
 export const createStaySchema = z.object({
-  clientId: z.string().min(1, "clientId is required"),
-  roomId: z.string().min(1, "roomId is required"),
+  clientId: objectId,
+  roomId: objectId,
   checkIn: z.coerce.date(),
   expectedCheckOut: z.coerce.date(),
   notes: z.string().trim().max(1000).optional().nullable(),

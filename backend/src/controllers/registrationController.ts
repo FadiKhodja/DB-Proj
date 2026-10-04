@@ -23,7 +23,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
       return;
     }
 
-    await assertRoomAvailable(room._id as unknown as string, data.checkIn, data.expectedCheckOut);
+    await assertRoomAvailable(String(room._id), data.checkIn, data.expectedCheckOut);
 
     // Handle optional document photo (upload before DB writes; cleanup on failure)
     let documentImageUrl: string | undefined;

@@ -18,7 +18,7 @@ async function seed(): Promise<void> {
   if (!existing) {
     const passwordHash = await bcrypt.hash(password, env.bcryptRounds);
     await Admin.create({ name, email, passwordHash, role: "admin" });
-    console.log(`[seed] Created admin: ${email} / ${password}`);
+    console.log(`[seed] Created admin: ${email} / ********`);
   } else {
     console.log(`[seed] Admin already exists: ${email}`);
   }

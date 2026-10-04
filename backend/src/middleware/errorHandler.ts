@@ -1,9 +1,22 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
+import multer from "multer";
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof ZodError) {
     res.status(400).json({ message: "Validation failed", errors: err.flatten() });
+    return;
+  }
+
+  if (err instanceof multer.MulterError) {
+    const msg = err.code === "LIMIT_FILE_SIZE" ? "File too large (max 5MB)" : err.message;
+    res.status(400).json({ message: msg });
+    return;
+  }
+
+  // Invalid ObjectId / CastError from Mongoose
+  if (err && typeof err === "object" && "name" in err && (err as { name: string }).name === "CastError") {
+    res.status(400).json({ message: "Invalid id" });
     return;
   }
 
@@ -20,7 +33,8 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (statusCode === 500) console.error("[error]", err);
 
   const body: Record<string, unknown> = { message };
-  if (e.errors) body.errors = e.errors;
+  // Only expose validation errors for 4xx
+  if (e.errors && statusCode < 500) body.errors = e.errors;
   res.status(statusCode).json(body);
 }
 

@@ -18,6 +18,8 @@ import dashboardRoutes from "./routes/dashboard";
 export function createApp(): express.Express {
   const app = express();
 
+  if (env.isProd) app.set("trust proxy", 1);
+
   app.use(helmet());
   app.use(
     cors({
@@ -31,10 +33,11 @@ export function createApp(): express.Express {
   app.use(express.urlencoded({ extended: true }));
 
   // Rate limit auth & registration more strictly
-  const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 50, standardHeaders: true, legacyHeaders: false });
+  const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false });
+  const uploadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false });
   const generalLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false });
   app.use("/api/auth", authLimiter);
-  app.use("/api/registration", authLimiter);
+  app.use("/api/registration", uploadLimiter);
   app.use("/api", generalLimiter);
 
   app.get("/api/health", (_req, res) => res.json({ status: "ok", timestamp: new Date().toISOString() }));

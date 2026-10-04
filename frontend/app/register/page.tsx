@@ -85,7 +85,7 @@ export default function RegisterPage() {
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               </Box>
               <TextField select label="Room" value={form.roomId} onChange={(e) => update("roomId", e.target.value)} required fullWidth>
-                {rooms.map((r) => <MenuItem key={r._id} value={r._id}>Room {r.roomNumber} — {r.type} · {r.status}</MenuItem>)}
+                {rooms.filter((r) => r.status === "AVAILABLE").map((r) => <MenuItem key={r._id} value={r._id}>Room {r.roomNumber} — {r.type}</MenuItem>)}
               </TextField>
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
                 <TextField label="Check-in" type="date" value={form.checkIn} onChange={(e) => update("checkIn", e.target.value)} required InputLabelProps={{ shrink: true }} fullWidth />

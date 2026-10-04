@@ -61,7 +61,7 @@ export async function createStay(req: Request, res: Response, next: NextFunction
       return;
     }
 
-    await assertRoomAvailable(room._id as unknown as string, data.checkIn, data.expectedCheckOut);
+    await assertRoomAvailable(String(room._id), data.checkIn, data.expectedCheckOut);
 
     const stay = await Stay.create({
       clientId: client._id,
@@ -104,7 +104,7 @@ export async function updateStay(req: Request, res: Response, next: NextFunction
         res.status(400).json({ message: "expectedCheckOut must be after checkIn" });
         return;
       }
-      await assertRoomAvailable(stay.roomId as unknown as string, newCheckIn, newExpected, stay._id as unknown as string);
+      await assertRoomAvailable(String(stay.roomId), newCheckIn, newExpected, String(stay._id));
       stay.checkIn = newCheckIn;
       stay.expectedCheckOut = newExpected;
     }
@@ -148,7 +148,7 @@ export async function checkOut(req: Request, res: Response, next: NextFunction):
       res.status(404).json({ message: "Stay not found" });
       return;
     }
-    if (stay.status !== "ACTIVE" && stay.status !== "RESERVED") {
+    if (stay.status !== "ACTIVE") {
       res.status(409).json({ message: `Cannot check out a stay with status ${stay.status}` });
       return;
     }

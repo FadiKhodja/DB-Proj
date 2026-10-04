@@ -92,6 +92,7 @@ export async function createClient(req: Request, res: Response, next: NextFuncti
 }
 
 export async function updateClient(req: Request, res: Response, next: NextFunction): Promise<void> {
+  let uploadedPublicId: string | null = null;
   try {
     const data = updateClientSchema.parse(req.body);
     const client = await Client.findById(req.params.id);
@@ -122,6 +123,7 @@ export async function updateClient(req: Request, res: Response, next: NextFuncti
     const file = (req as unknown as { file?: Express.Multer.File }).file;
     if (file) {
       const result = await uploadBufferToCloudinary(file.buffer, "msila-motel/documents");
+      uploadedPublicId = result.public_id;
       if (client.documentCloudinaryPublicId) await deleteFromCloudinary(client.documentCloudinaryPublicId);
       client.documentImageUrl = result.secure_url;
       client.documentCloudinaryPublicId = result.public_id;
@@ -139,6 +141,10 @@ export async function updateClient(req: Request, res: Response, next: NextFuncti
     await client.save();
     res.json(client);
   } catch (err) {
+    if (uploadedPublicId) {
+      const stillReferenced = await Client.exists({ documentCloudinaryPublicId: uploadedPublicId });
+      if (!stillReferenced) await deleteFromCloudinary(uploadedPublicId);
+    }
     next(err);
   }
 }

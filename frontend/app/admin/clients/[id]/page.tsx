@@ -68,6 +68,7 @@ export default function ClientDetailsPage() {
                 <Typography variant="body2"><span>Place of birth:</span> {data.client.placeOfBirth ?? "—"}</Typography>
                 {data.client.dateOfBirth && <Typography variant="body2"><span>Date of birth:</span> {new Date(data.client.dateOfBirth).toLocaleDateString()}</Typography>}
                 {data.client.documentImageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- Cloudinary URL already optimized
                   <Box mt={1}><img src={data.client.documentImageUrl} alt="Document" style={{ maxWidth: 320, borderRadius: 8, border: "1px solid #e2e8f0" }} /></Box>
                 )}
               </Stack>
