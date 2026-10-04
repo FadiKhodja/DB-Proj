@@ -7,15 +7,11 @@ const config: Config = {
     "./features/**/*.{js,ts,jsx,tsx,mdx}",
     "./lib/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  // MUI handles most styling; Tailwind kept utility-only to avoid conflicts.
+  // Disable preflight so it doesn't reset MUI styles.
+  corePlugins: { preflight: false },
   theme: {
-    extend: {
-      colors: {
-        primary: { DEFAULT: "#0e7490", foreground: "#ffffff" },
-        muted: { DEFAULT: "#f1f5f9", foreground: "#64748b" },
-        border: "#e2e8f0",
-      },
-      borderRadius: { lg: "0.5rem", md: "0.375rem" },
-    },
+    extend: {},
   },
   plugins: [],
 };

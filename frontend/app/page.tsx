@@ -1,34 +1,24 @@
+import Container from "@mui/material/Container";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
 import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col items-center justify-center gap-8 p-6">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-slate-900">
-          M&apos;Sila Motel
-        </h1>
-        <p className="mt-3 text-slate-600">Management System — M&apos;Sila, Algeria</p>
-      </div>
-      <div className="flex flex-wrap justify-center gap-4">
-        <Link
-          href="/register"
-          className="rounded-md bg-cyan-700 px-6 py-3 text-sm font-semibold text-white hover:bg-cyan-800"
-        >
-          Client Registration
-        </Link>
-        <Link
-          href="/login"
-          className="rounded-md border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          Admin Login
-        </Link>
-        <Link
-          href="/admin/dashboard"
-          className="rounded-md border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          Dashboard
-        </Link>
-      </div>
-    </main>
+    <Container maxWidth="md">
+      <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" minHeight="100vh" gap={4} py={6} textAlign="center">
+        <Box>
+          <Typography variant="h3" fontWeight={800}>M&apos;Sila Motel</Typography>
+          <Typography color="text.secondary" mt={1}>Management System — M&apos;Sila, Algeria</Typography>
+        </Box>
+        <Stack direction="row" spacing={2} flexWrap="wrap" justifyContent="center">
+          <Button variant="contained" component={Link} href="/register" size="large">Client Registration</Button>
+          <Button variant="outlined" component={Link} href="/login" size="large">Admin Login</Button>
+          <Button variant="outlined" component={Link} href="/admin/dashboard" size="large">Dashboard</Button>
+        </Stack>
+      </Box>
+    </Container>
   );
 }

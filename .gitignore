@@ -47,3 +47,4 @@ uploads/
 
 # Graphify (if used)
 graphify-out/
+*.tsbuildinfo
