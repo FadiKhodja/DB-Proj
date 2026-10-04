@@ -56,14 +56,6 @@ export default function HomePage() {
           <Button
             variant="outlined"
             component={Link}
-            href="/login"
-            size="large"
-          >
-            Admin Login
-          </Button>
-          <Button
-            variant="outlined"
-            component={Link}
             href="/admin/dashboard"
             size="large"
           >
