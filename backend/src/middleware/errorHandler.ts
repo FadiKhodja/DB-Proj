@@ -7,7 +7,7 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
-  if (err instanceof SyntaxError && "status" in (err as Record<string, unknown>)) {
+  if (err instanceof SyntaxError && "status" in (err as unknown as Record<string, unknown>)) {
     res.status(400).json({ message: "Invalid JSON" });
     return;
   }
