@@ -48,6 +48,7 @@ export default function ClientDetailPage() {
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     apiFetch<ClientDetailData>(`/clients/${id}`)
@@ -168,14 +169,20 @@ export default function ClientDetailPage() {
                 <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>
                   {t("documentPhoto")}
                 </Typography>
-                <Box sx={{ maxWidth: 400, mx: "auto" }}>
+                <Box
+                  onClick={() => setLightboxOpen(true)}
+                  sx={{ maxWidth: 400, mx: "auto", cursor: "pointer", transition: "transform 0.2s ease", "&:hover": { transform: "scale(1.02)" } }}
+                >
                   <Image
                     src={client.documentImageUrl}
                     alt={t("documentAlt")}
                     width={400}
                     height={300}
-                    style={{ width: "100%", height: "auto", borderRadius: 2, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                    style={{ width: "100%", height: "auto", borderRadius: 8, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
                   />
+                  <Typography variant="caption" color="text.secondary" display="block" textAlign="center" mt={1}>
+                    🔍 Click to enlarge
+                  </Typography>
                 </Box>
               </CardContent>
             </Card>
@@ -312,6 +319,22 @@ export default function ClientDetailPage() {
             {deleting ? "..." : t("delete")}
           </Button>
         </DialogActions>
+      </Dialog>
+      <Dialog open={lightboxOpen} onClose={() => setLightboxOpen(false)} maxWidth="md" fullWidth>
+        <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span>{t("documentPhoto")} — {client.firstName} {client.lastName}</span>
+          <Button onClick={() => setLightboxOpen(false)}>{t("close") || "Close"}</Button>
+        </DialogTitle>
+        <DialogContent sx={{ textAlign: "center", p: 2 }}>
+          {client.documentImageUrl && (
+            <Box
+              component="img"
+              src={client.documentImageUrl}
+              alt={t("documentAlt")}
+              sx={{ maxWidth: "100%", maxHeight: "75vh", borderRadius: 2, objectFit: "contain" }}
+            />
+          )}
+        </DialogContent>
       </Dialog>
     </Container>
   );

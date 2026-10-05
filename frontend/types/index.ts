@@ -15,6 +15,7 @@ export interface Client {
   documentType: DocumentType;
   documentNumber: string;
   documentImageUrl?: string;
+  staysCount?: number;
   notes?: string;
   createdAt: string;
   updatedAt: string;
@@ -29,6 +30,7 @@ export interface Room {
   capacity: number;
   status: RoomStatus;
   description?: string;
+  currentStay?: Stay | null;
   createdAt: string;
   updatedAt: string;
 }

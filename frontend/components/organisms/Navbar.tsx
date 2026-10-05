@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { clearToken } from "@/lib/auth";
 import { apiFetch } from "@/lib/api";
 import HotelIcon from "@mui/icons-material/Hotel";
@@ -14,6 +14,7 @@ import { useT } from "@/hooks/useLocale";
 
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const { t } = useT();
   async function logout() {
     try {
@@ -57,29 +58,33 @@ export default function Navbar() {
         </Link>
 
         <Box display="flex" gap={0.5} sx={{ flexGrow: 1, ml: 2 }}>
-          {navItems.map((item) => (
-            <Button
-              key={item.href}
-              component={Link}
-              href={item.href}
-              variant="text"
-              sx={{
-                textTransform: "none",
-                fontWeight: 500,
-                fontSize: "0.875rem",
-                borderRadius: 2,
-                py: 0.5,
-                px: 1.5,
-                color: "text.secondary",
-                "&:hover": {
-                  backgroundColor: "#fcf9f2",
-                  color: "#6f331a",
-                },
-              }}
-            >
-              {item.label}
-            </Button>
-          ))}
+          {navItems.map((item) => {
+            const isActive = pathname === item.href || (item.href !== "/admin/dashboard" && pathname.startsWith(item.href));
+            return (
+              <Button
+                key={item.href}
+                component={Link}
+                href={item.href}
+                variant="text"
+                sx={{
+                  textTransform: "none",
+                  fontWeight: isActive ? 700 : 500,
+                  fontSize: "0.875rem",
+                  borderRadius: 2,
+                  py: 0.5,
+                  px: 1.5,
+                  backgroundColor: isActive ? "#fff5f0" : "transparent",
+                  color: isActive ? "#6f331a" : "text.secondary",
+                  "&:hover": {
+                    backgroundColor: "#fcf9f2",
+                    color: "#6f331a",
+                  },
+                }}
+              >
+                {item.label}
+              </Button>
+            );
+          })}
         </Box>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>

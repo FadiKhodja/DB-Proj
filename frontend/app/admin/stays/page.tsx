@@ -91,9 +91,13 @@ export default function StaysPage() {
   }, [fetchAll]);
 
   const [actionStayId, setActionStayId] = useState<string | null>(null);
+  const [selectedStay, setSelectedStay] = useState<Stay | null>(null);
 
-  const handleOpenAction = (action: "check-in" | "check-out" | "cancel", stayId: string, clientName: string, roomNumber: string) => {
-    setActionStayId(stayId);
+  const handleOpenAction = (action: "check-in" | "check-out" | "cancel", stay: Stay) => {
+    const clientName = typeof stay.clientId === "object" ? `${stay.clientId.firstName} ${stay.clientId.lastName}` : t("unknown");
+    const roomNumber = typeof stay.roomId === "object" ? stay.roomId.roomNumber : "?";
+    setActionStayId(stay._id);
+    setSelectedStay(stay);
     setDialogAction(action);
     setDialogTitle(t(`${actionLabels[action]}DialogTitle`));
     setDialogMessage(
@@ -263,17 +267,17 @@ export default function StaysPage() {
                     <TableCell sx={{ textAlign: "right" }}>
                       <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
                         {s.status === "RESERVED" && (
-                          <Button size="small" variant="contained" startIcon={<LoginIcon />} onClick={() => handleOpenAction("check-in", s._id, typeof s.clientId === "object" ? s.clientId.firstName : t("unknown"), "")}>
+                          <Button size="small" variant="contained" startIcon={<LoginIcon />} onClick={() => handleOpenAction("check-in", s)}>
                             {t("checkIn")}
                           </Button>
                         )}
                         {s.status === "ACTIVE" && (
-                          <Button size="small" variant="contained" color="secondary" startIcon={<LogoutIcon />} onClick={() => handleOpenAction("check-out", s._id, typeof s.clientId === "object" ? s.clientId.firstName : t("unknown"), typeof s.roomId === "object" ? s.roomId.roomNumber : "?")}>
+                          <Button size="small" variant="contained" color="secondary" startIcon={<LogoutIcon />} onClick={() => handleOpenAction("check-out", s)}>
                             {t("checkOut")}
                           </Button>
                         )}
                         {(s.status === "RESERVED" || s.status === "ACTIVE") && (
-                          <Button size="small" color="error" startIcon={<CancelIcon />} onClick={() => handleOpenAction("cancel", s._id, typeof s.clientId === "object" ? s.clientId.firstName : t("unknown"), "")}>
+                          <Button size="small" color="error" startIcon={<CancelIcon />} onClick={() => handleOpenAction("cancel", s)}>
                             {t("cancelStay")}
                           </Button>
                         )}
@@ -296,13 +300,40 @@ export default function StaysPage() {
         </>
       )}
 
-      <Dialog open={dialogOpen} onClose={() => { setDialogOpen(false); setActionStayId(null); }} maxWidth="sm" fullWidth>
+      <Dialog open={dialogOpen} onClose={() => { setDialogOpen(false); setActionStayId(null); setSelectedStay(null); }} maxWidth="sm" fullWidth>
         <DialogTitle>{dialogTitle}</DialogTitle>
         <DialogContent>
-          <Typography>{dialogMessage}</Typography>
+          <Typography paragraph>{dialogMessage}</Typography>
+          {selectedStay && (
+            <Box sx={{ backgroundColor: "#fcf9f2", p: 2, borderRadius: 2, border: "1px solid #ebe8e1", mt: 1 }}>
+              <Typography variant="subtitle2" fontWeight={600} color="text.secondary" gutterBottom>
+                {t("stayDetails")}
+              </Typography>
+              <Box display="flex" justifyContent="space-between" mb={0.5}>
+                <Typography variant="body2" color="text.secondary">{t("guestLabel")}:</Typography>
+                <Typography variant="body2" fontWeight={600}>
+                  {typeof selectedStay.clientId === "object" ? `${selectedStay.clientId.firstName} ${selectedStay.clientId.lastName}` : t("unknown")}
+                </Typography>
+              </Box>
+              <Box display="flex" justifyContent="space-between" mb={0.5}>
+                <Typography variant="body2" color="text.secondary">{t("roomLabel")}:</Typography>
+                <Typography variant="body2" fontWeight={600}>
+                  {typeof selectedStay.roomId === "object" ? `Room ${selectedStay.roomId.roomNumber}` : t("unknown")}
+                </Typography>
+              </Box>
+              <Box display="flex" justifyContent="space-between" mb={0.5}>
+                <Typography variant="body2" color="text.secondary">{t("checkInDate")}:</Typography>
+                <Typography variant="body2">{formatDate(selectedStay.checkIn)}</Typography>
+              </Box>
+              <Box display="flex" justifyContent="space-between">
+                <Typography variant="body2" color="text.secondary">{t("checkOutDate")}:</Typography>
+                <Typography variant="body2">{formatDate(selectedStay.expectedCheckOut)}</Typography>
+              </Box>
+            </Box>
+          )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => { setDialogOpen(false); setActionStayId(null); }}>{t("cancel")}</Button>
+          <Button onClick={() => { setDialogOpen(false); setActionStayId(null); setSelectedStay(null); }}>{t("cancel")}</Button>
           <Button variant="contained" color={dialogAction === "cancel" ? "error" : "primary"} onClick={handleConfirm} disabled={confirming}>
             {confirming ? "..." : dialogConfirmLabel}
           </Button>

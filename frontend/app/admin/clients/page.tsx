@@ -138,7 +138,7 @@ export default function ClientsPage() {
                       </Box>
                     </TableCell>
                     <TableCell>{c.phone ?? t("notProvided")}</TableCell>
-                    <TableCell>{c._id ? "—" : "0"}</TableCell>
+                    <TableCell>{c.staysCount ?? 0}</TableCell>
                     <TableCell>
                       <Typography variant="body2" color="text.primary">
                         {formatDate(c.createdAt)}

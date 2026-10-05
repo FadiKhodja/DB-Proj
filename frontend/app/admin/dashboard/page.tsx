@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -37,7 +38,7 @@ function StatCard({ value, label, icon }: { value: string | number; label: strin
 }
 
 export default function DashboardPage() {
-  const { t, tEnum } = useT();
+  const { t, tEnum, formatDate } = useT();
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -54,13 +55,13 @@ export default function DashboardPage() {
   if (!data) return null;
 
   const stats = [
-    { label: t("totalClients"), value: data.totalClients, icon: <span>👥</span> },
-    { label: t("availableRooms"), value: data.rooms.available, icon: <span>🟢</span> },
-    { label: t("occupiedRooms"), value: data.rooms.occupied, icon: <span>🔴</span> },
-    { label: t("activeStays"), value: data.activeStays, icon: <span>🏨</span> },
-    { label: t("todaysCheckIns"), value: data.todaysCheckIns, icon: <span>📥</span> },
-    { label: t("todaysCheckOuts"), value: data.todaysCheckOuts, icon: <span>📤</span> },
-    { label: t("maintenanceRooms"), value: data.rooms.maintenance, icon: <span>🔧</span> },
+    { label: t("totalClients"), value: data.totalClients, icon: <span>👥</span>, href: "/admin/clients" },
+    { label: t("availableRooms"), value: data.rooms.available, icon: <span>🟢</span>, href: "/admin/rooms?status=AVAILABLE" },
+    { label: t("occupiedRooms"), value: data.rooms.occupied, icon: <span>🔴</span>, href: "/admin/rooms?status=OCCUPIED" },
+    { label: t("activeStays"), value: data.activeStays, icon: <span>🏨</span>, href: "/admin/stays?status=ACTIVE" },
+    { label: t("todaysCheckIns"), value: data.todaysCheckIns, icon: <span>📥</span>, href: "/admin/stays?status=RESERVED" },
+    { label: t("todaysCheckOuts"), value: data.todaysCheckOuts, icon: <span>📤</span>, href: "/admin/stays?status=ACTIVE" },
+    { label: t("maintenanceRooms"), value: data.rooms.maintenance, icon: <span>🔧</span>, href: "/admin/rooms?status=MAINTENANCE" },
   ];
 
   return (
@@ -77,7 +78,20 @@ export default function DashboardPage() {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {stats.map((stat, i) => (
           <Grid item key={i} xs={6} sm={3}>
-            <Card variant="outlined">
+            <Card
+              variant="outlined"
+              component={Link}
+              href={stat.href}
+              sx={{
+                display: "block",
+                textDecoration: "none",
+                transition: "all 0.2s ease",
+                "&:hover": {
+                  borderColor: "#6f331a",
+                  boxShadow: "0 4px 12px rgba(111,51,26,0.12)",
+                },
+              }}
+            >
               <CardContent>
                 <StatCard {...stat} />
               </CardContent>
@@ -173,7 +187,7 @@ export default function DashboardPage() {
                           </TableCell>
                           <TableCell>
                             <Typography variant="body2" color="text.primary">
-                              {s.checkIn.split("T")[0]}
+                              {formatDate(s.checkIn)}
                             </Typography>
                           </TableCell>
                         </TableRow>

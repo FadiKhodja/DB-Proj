@@ -222,7 +222,12 @@ export default function RoomsPage() {
                   {r.status === "OCCUPIED" && (
                     <Box sx={{ mt: 2, p: 1.5, backgroundColor: "#fff8f0", borderRadius: 1, border: "1px solid #ffdcbd" }}>
                       <Typography variant="body2" color="#663a00" fontWeight={500}>
-                        {t("occupiedBy", { clientName: "Guest" })}
+                        {t("occupiedBy", {
+                          clientName:
+                            r.currentStay && typeof r.currentStay.clientId === "object"
+                              ? `${r.currentStay.clientId.firstName} ${r.currentStay.clientId.lastName}`
+                              : t("guestSingular", { count: 1 }) || "Guest",
+                        })}
                       </Typography>
                     </Box>
                   )}
