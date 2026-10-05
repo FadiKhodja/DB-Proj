@@ -7,8 +7,10 @@ import Box from "@mui/material/Box";
 import Link from "next/link";
 import HotelIcon from "@mui/icons-material/Hotel";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { useT } from "@/hooks/useLocale";
 
 export default function PublicHeader() {
+  const { t } = useT();
   return (
     <AppBar position="sticky" sx={{ zIndex: 1200, backgroundColor: "rgba(255,255,255,0.9)", borderBottom: "1px solid #ebe8e1", backdropFilter: "blur(8px)" }}>
       <Toolbar sx={{ gap: 2, py: 1 }}>
@@ -28,7 +30,7 @@ export default function PublicHeader() {
               <HotelIcon sx={{ fontSize: 22, color: "#fff" }} />
             </Box>
             <Typography variant="h6" fontWeight={700} color="text.primary">
-              مرقد بني حماد
+              {t("appName")}
             </Typography>
           </Box>
         </Link>
@@ -52,7 +54,7 @@ export default function PublicHeader() {
               },
             }}
           >
-            تسجيل نزيل
+            {t("registration")}
           </Button>
         </Box>
 

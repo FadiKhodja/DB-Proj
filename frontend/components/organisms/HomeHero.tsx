@@ -110,8 +110,7 @@ export default function HomeHero({ children }: HomeHeroProps) {
               variant="outlined"
               size="large"
               component={Link}
-              href="/admin/dashboard"
-              endIcon={<AdminPanelSettingsIcon />}
+              href="#room-types"
               sx={{
                 px: 4,
                 py: 1.5,
@@ -127,7 +126,7 @@ export default function HomeHero({ children }: HomeHeroProps) {
                 },
               }}
             >
-              {t("dashboard")}
+              {t("ourRooms")}
             </Button>
           </Stack>
 

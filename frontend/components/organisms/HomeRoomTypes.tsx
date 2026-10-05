@@ -188,7 +188,7 @@ export default function HomeRoomTypes() {
                     variant="outlined"
                     size="small"
                     component={Link}
-                    href="/register"
+                    href={`/register?roomType=${room.type}`}
                     startIcon={<HotelIcon />}
                     sx={{
                       borderColor: colorStyles[room.color].iconColor,
