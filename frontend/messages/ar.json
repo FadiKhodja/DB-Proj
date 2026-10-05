@@ -285,7 +285,8 @@
       "roomHasHistory": "لا يمكن حذف الغرفة لوجود تاريخ إقامات",
       "roomNumberExists": "رقم الغرفة موجود مسبقاً",
       "clientNotFound": "النزيل غير موجود",
-      "duplicateDocument": "رقم الوثيقة موجود مسبقاً"
+      "duplicateDocument": "رقم الوثيقة موجود مسبقاً",
+      "invalidDates": "تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول"
     },
     "dateFormats": {
       "short": "dd/MM/yyyy",
@@ -313,6 +314,12 @@
     },
     "documentTypeLabel": "نوع الوثيقة",
     "stayHistoryWithCount": "تاريخ الإقامات — {count} إقامة",
-    "loading": "جاري التحميل..."
+    "loading": "جاري التحميل...",
+    "close": "إغلاق",
+    "reportToReception": "تم تأكيد حجزك. يرجى تقديم وثيقة الهوية عند مكتب الاستقبال.",
+    "printReceipt": "طباعة التأكيد",
+    "registerAnother": "تسجيل نزيل آخر",
+    "retry": "إعادة المحاولة",
+    "roomLoadFailed": "تعذر تحميل الغرف. يرجى التحقق من الاتصال."
   }
 }

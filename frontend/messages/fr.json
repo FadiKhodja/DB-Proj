@@ -285,7 +285,8 @@
       "roomHasHistory": "Impossible de supprimer la chambre avec un historique de séjours",
       "roomNumberExists": "Le numéro de chambre existe déjà",
       "clientNotFound": "Client non trouvé",
-      "duplicateDocument": "Le numéro de document existe déjà"
+      "duplicateDocument": "Le numéro de document existe déjà",
+      "invalidDates": "La date de départ doit être ultérieure à la date d'arrivée"
     },
     "dateFormats": {
       "short": "dd/MM/yyyy",
@@ -313,6 +314,12 @@
     },
     "documentTypeLabel": "Type de document",
     "stayHistoryWithCount": "Historique des séjours — {count} séjour(s)",
-    "loading": "Chargement..."
+    "loading": "Chargement...",
+    "close": "Fermer",
+    "reportToReception": "Votre réservation est confirmée. Veuillez présenter votre pièce d'identité à la réception.",
+    "printReceipt": "Imprimer la confirmation",
+    "registerAnother": "Enregistrer un autre client",
+    "retry": "Réessayer",
+    "roomLoadFailed": "Impossible de charger les chambres. Veuillez vérifier votre connexion."
   }
 }

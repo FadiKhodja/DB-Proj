@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import Container from "@mui/material/Container";
 import Card from "@mui/material/Card";
@@ -66,7 +66,7 @@ export default function RegisterPage() {
     notes: "",
   });
 
-  const fetchRooms = () => {
+  const fetchRooms = useCallback(() => {
     setRoomFetchError(false);
     fetch(`${API_URL}/rooms?limit=100`)
       .then((r) => {
@@ -82,11 +82,11 @@ export default function RegisterPage() {
         }
       })
       .catch(() => setRoomFetchError(true));
-  };
+  }, [roomTypeParam]);
 
   useEffect(() => {
     fetchRooms();
-  }, [roomTypeParam]);
+  }, [fetchRooms]);
 
   function handleFileSelect(selectedFile: File | null) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
