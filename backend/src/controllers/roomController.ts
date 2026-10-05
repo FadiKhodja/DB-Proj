@@ -17,7 +17,27 @@ export async function listRooms(req: Request, res: Response, next: NextFunction)
       Room.find(filter).sort({ roomNumber: 1 }).skip(skip).limit(limit).lean(),
       Room.countDocuments(filter),
     ]);
-    res.json({ data: items, meta: paginationMeta(total, page, limit) });
+
+    const roomIds = items.map((r) => r._id);
+    const activeStays = await Stay.find({
+      roomId: { $in: roomIds },
+      status: { $in: ["ACTIVE", "RESERVED"] },
+    })
+      .populate("clientId")
+      .lean();
+
+    const stayByRoomMap = new Map();
+    for (const stay of activeStays) {
+      const rId = typeof stay.roomId === "object" && stay.roomId !== null ? (stay.roomId as { _id?: unknown })._id : stay.roomId;
+      stayByRoomMap.set(String(rId), stay);
+    }
+
+    const dataWithStays = items.map((r) => ({
+      ...r,
+      currentStay: stayByRoomMap.get(String(r._id)) ?? null,
+    }));
+
+    res.json({ data: dataWithStays, meta: paginationMeta(total, page, limit) });
   } catch (err) {
     next(err);
   }

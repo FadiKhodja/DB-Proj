@@ -28,7 +28,18 @@ export async function listClients(req: Request, res: Response, next: NextFunctio
       Client.countDocuments(filter),
     ]);
 
-    res.json({ data: items, meta: paginationMeta(total, page, limit) });
+    const clientIds = items.map((c) => c._id);
+    const stayCounts = await Stay.aggregate([
+      { $match: { clientId: { $in: clientIds } } },
+      { $group: { _id: "$clientId", count: { $sum: 1 } } },
+    ]);
+    const countsMap = new Map(stayCounts.map((s) => [String(s._id), s.count]));
+    const dataWithCounts = items.map((c) => ({
+      ...c,
+      staysCount: countsMap.get(String(c._id)) ?? 0,
+    }));
+
+    res.json({ data: dataWithCounts, meta: paginationMeta(total, page, limit) });
   } catch (err) {
     next(err);
   }
