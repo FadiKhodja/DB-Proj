@@ -597,12 +597,21 @@ const baseTheme = createTheme({
 });
 
 export function createDirectionalTheme(direction: "ltr" | "rtl") {
+  const isRtl = direction === "rtl";
+  const cairoFont = '"Cairo", "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   return createTheme(baseTheme, {
     direction,
-    typography: direction === "rtl"
+    typography: isRtl
       ? {
-          fontFamily: '"Cairo", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-          fontFamilyHeading: '"Cairo", Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontFamily: cairoFont,
+          fontFamilyHeading: cairoFont,
+          h1: { fontFamily: cairoFont },
+          h2: { fontFamily: cairoFont },
+          h3: { fontFamily: cairoFont },
+          h4: { fontFamily: cairoFont },
+          h5: { fontFamily: cairoFont },
+          h6: { fontFamily: cairoFont },
+          button: { fontFamily: cairoFont },
         }
       : {},
   });

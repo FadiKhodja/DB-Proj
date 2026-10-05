@@ -15,7 +15,7 @@ export default function PublicHeader() {
     <AppBar position="sticky" sx={{ zIndex: 1200, backgroundColor: "rgba(255,255,255,0.9)", borderBottom: "1px solid #ebe8e1", backdropFilter: "blur(8px)" }}>
       <Toolbar sx={{ gap: 2, py: 1 }}>
         <Link href="/" style={{ textDecoration: "none", color: "inherit" }}>
-          <Box display="flex" alignItems="center" gap={1.5} sx={{ mr: 2 }}>
+          <Box display="flex" alignItems="center" gap={1.5} sx={{ me: 2 }}>
             <Box
               sx={{
                 display: "inline-flex",
@@ -35,7 +35,7 @@ export default function PublicHeader() {
           </Box>
         </Link>
 
-        <Box display="flex" gap={0.5} sx={{ flexGrow: 1, ml: 2 }}>
+        <Box display="flex" gap={0.5} sx={{ flexGrow: 1, ms: 2 }}>
           <Button
             component={Link}
             href="/register"

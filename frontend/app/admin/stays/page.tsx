@@ -37,7 +37,7 @@ const actionLabels: Record<string, string> = {
 };
 
 export default function StaysPage() {
-  const { t, tEnum, formatDate } = useT();
+  const { t, tEnum, formatDate, isRtl } = useT();
   const [stays, setStays] = useState<Stay[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -235,7 +235,7 @@ export default function StaysPage() {
                   <TableCell>{t("checkInDate")}</TableCell>
                   <TableCell>{t("checkOutDate")}</TableCell>
                   <TableCell>{t("status")}</TableCell>
-                  <TableCell sx={{ textAlign: "right" }}>{t("actions")}</TableCell>
+                  <TableCell sx={{ textAlign: isRtl ? "left" : "right" }}>{t("actions")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -264,7 +264,7 @@ export default function StaysPage() {
                     <TableCell>
                       <StayStatusBadge status={s.status} />
                     </TableCell>
-                    <TableCell sx={{ textAlign: "right" }}>
+                    <TableCell sx={{ textAlign: isRtl ? "left" : "right" }}>
                       <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
                         {s.status === "RESERVED" && (
                           <Button size="small" variant="contained" startIcon={<LoginIcon />} onClick={() => handleOpenAction("check-in", s)}>

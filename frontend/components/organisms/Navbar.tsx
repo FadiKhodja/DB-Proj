@@ -37,7 +37,7 @@ export default function Navbar() {
     <AppBar position="sticky" sx={{ zIndex: 1200 }}>
       <Toolbar sx={{ gap: 2, py: 1 }}>
         <Link href="/admin/dashboard" style={{ textDecoration: "none", color: "inherit" }}>
-          <Box display="flex" alignItems="center" gap={1.5} sx={{ mr: 2 }}>
+          <Box display="flex" alignItems="center" gap={1.5} sx={{ me: 2 }}>
             <Box
               sx={{
                 display: "inline-flex",
@@ -57,7 +57,7 @@ export default function Navbar() {
           </Box>
         </Link>
 
-        <Box display="flex" gap={0.5} sx={{ flexGrow: 1, ml: 2 }}>
+        <Box display="flex" gap={0.5} sx={{ flexGrow: 1, ms: 2 }}>
           {navItems.map((item) => {
             const isActive = pathname === item.href || (item.href !== "/admin/dashboard" && pathname.startsWith(item.href));
             return (

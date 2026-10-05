@@ -21,7 +21,7 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 
 export default function ClientsPage() {
-  const { t, tEnum, formatDate } = useT();
+  const { t, tEnum, formatDate, isRtl } = useT();
   const [clients, setClients] = useState<Client[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
@@ -118,7 +118,7 @@ export default function ClientsPage() {
                   <TableCell>{t("phone")}</TableCell>
                   <TableCell>{t("stays")}</TableCell>
                   <TableCell>{t("registered")}</TableCell>
-                  <TableCell sx={{ textAlign: "right" }}>{t("actions")}</TableCell>
+                  <TableCell sx={{ textAlign: isRtl ? "left" : "right" }}>{t("actions")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -144,7 +144,7 @@ export default function ClientsPage() {
                         {formatDate(c.createdAt)}
                       </Typography>
                     </TableCell>
-                    <TableCell sx={{ textAlign: "right" }}>
+                    <TableCell sx={{ textAlign: isRtl ? "left" : "right" }}>
                       <Button size="small" component={Link} href={`/admin/clients/${c._id}`} startIcon={<VisibilityIcon />}>
                         {t("view")}
                       </Button>
