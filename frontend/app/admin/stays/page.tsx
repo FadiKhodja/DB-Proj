@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -66,7 +66,7 @@ export default function StaysPage() {
   const [newStayError, setNewStayError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  const fetchAll = async () => {
+  const fetchAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -84,11 +84,11 @@ export default function StaysPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, statusFilter, t]);
 
   useEffect(() => {
     fetchAll();
-  }, [page, rowsPerPage, statusFilter]);
+  }, [fetchAll]);
 
   const [actionStayId, setActionStayId] = useState<string | null>(null);
 

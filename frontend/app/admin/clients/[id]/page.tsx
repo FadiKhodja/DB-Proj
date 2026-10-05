@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
@@ -53,7 +54,7 @@ export default function ClientDetailPage() {
       .then(setData)
       .catch(() => setError(t("loadFailed")))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, t]);
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -168,10 +169,12 @@ export default function ClientDetailPage() {
                   {t("documentPhoto")}
                 </Typography>
                 <Box sx={{ maxWidth: 400, mx: "auto" }}>
-                  <img
+                  <Image
                     src={client.documentImageUrl}
                     alt={t("documentAlt")}
-                    style={{ width: "100%", borderRadius: 2, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                    width={400}
+                    height={300}
+                    style={{ width: "100%", height: "auto", borderRadius: 2, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
                   />
                 </Box>
               </CardContent>

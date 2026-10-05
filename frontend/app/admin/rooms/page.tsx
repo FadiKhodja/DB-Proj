@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -61,7 +61,7 @@ export default function RoomsPage() {
   const [deletingRoom, setDeletingRoom] = useState<Room | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchRooms = async () => {
+  const fetchRooms = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -77,11 +77,11 @@ export default function RoomsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, statusFilter, t]);
 
   useEffect(() => {
     fetchRooms();
-  }, [page, rowsPerPage, statusFilter]);
+  }, [fetchRooms]);
 
   const handleOpenAdd = () => {
     setEditingRoom(null);
