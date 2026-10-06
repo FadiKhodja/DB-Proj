@@ -38,3 +38,94 @@ a, button, input, select, textarea, [role="button"] {
   background-color: #ffdbce;
   color: #4a200f;
 }
+
+/* ==========================================================================
+   RTL & LTR Form Control, Fieldset, Legend & Notched Outline Rules
+   Resolves MUI + Emotion legend notched outline alignment.
+   ========================================================================== */
+
+/* RTL Form Controls */
+[dir="rtl"] .MuiOutlinedInput-notchedOutline {
+  text-align: right !important;
+}
+
+[dir="rtl"] .MuiOutlinedInput-notchedOutline legend {
+  text-align: right !important;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  float: right !important;
+}
+
+[dir="rtl"] .MuiInputLabel-outlined {
+  transform-origin: top right !important;
+  left: auto !important;
+  right: 14px !important;
+  text-align: right !important;
+}
+
+[dir="rtl"] .MuiInputLabel-outlined.MuiInputLabel-shrink {
+  transform: translate(-14px, -9px) scale(0.75) !important;
+  transform-origin: top right !important;
+}
+
+[dir="rtl"] .MuiOutlinedInput-input {
+  text-align: right !important;
+}
+
+[dir="rtl"] .MuiSelect-icon {
+  right: auto !important;
+  left: 7px !important;
+}
+
+[dir="rtl"] .MuiAutocomplete-endAdornment {
+  right: auto !important;
+  left: 9px !important;
+}
+
+[dir="rtl"] .MuiInputAdornment-root {
+  margin-left: 8px !important;
+  margin-right: 0 !important;
+}
+
+/* LTR Form Controls */
+[dir="ltr"] .MuiOutlinedInput-notchedOutline {
+  text-align: left !important;
+}
+
+[dir="ltr"] .MuiOutlinedInput-notchedOutline legend {
+  text-align: left !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  float: left !important;
+}
+
+[dir="ltr"] .MuiInputLabel-outlined {
+  transform-origin: top left !important;
+  left: 14px !important;
+  right: auto !important;
+  text-align: left !important;
+}
+
+[dir="ltr"] .MuiInputLabel-outlined.MuiInputLabel-shrink {
+  transform: translate(14px, -9px) scale(0.75) !important;
+  transform-origin: top left !important;
+}
+
+[dir="ltr"] .MuiOutlinedInput-input {
+  text-align: left !important;
+}
+
+[dir="ltr"] .MuiSelect-icon {
+  right: 7px !important;
+  left: auto !important;
+}
+
+[dir="ltr"] .MuiAutocomplete-endAdornment {
+  right: 9px !important;
+  left: auto !important;
+}
+
+[dir="ltr"] .MuiInputAdornment-root {
+  margin-right: 8px !important;
+  margin-left: 0 !important;
+}
