@@ -28,6 +28,8 @@ import AddIcon from "@mui/icons-material/Add";
 import LoginIcon from "@mui/icons-material/Login";
 import LogoutIcon from "@mui/icons-material/Logout";
 import CancelIcon from "@mui/icons-material/Cancel";
+import PrintIcon from "@mui/icons-material/Print";
+import TravelerCardReceipt from "@/components/organisms/TravelerCardReceipt";
 
 const stayStatuses = ["RESERVED", "ACTIVE", "COMPLETED", "CANCELLED"] as const;
 const actionLabels: Record<string, string> = {
@@ -47,6 +49,7 @@ export default function StaysPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [printStayData, setPrintStayData] = useState<{ client: Client; stay: Stay; roomNumber: string } | null>(null);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogTitle, setDialogTitle] = useState("");
@@ -269,6 +272,19 @@ export default function StaysPage() {
                     </TableCell>
                     <TableCell sx={{ textAlign: isRtl ? "left" : "right" }}>
                       <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<PrintIcon />}
+                          onClick={() => {
+                            if (typeof s.clientId === "object") {
+                              const roomNum = typeof s.roomId === "object" ? s.roomId.roomNumber : "—";
+                              setPrintStayData({ client: s.clientId, stay: s, roomNumber: roomNum });
+                            }
+                          }}
+                        >
+                          {t("printTravelerCard") || "بطاقة المسافر"}
+                        </Button>
                         {s.status === "RESERVED" && (
                           <Button size="small" variant="contained" startIcon={<LoginIcon />} onClick={() => handleOpenAction("check-in", s)}>
                             {t("checkIn")}
@@ -413,6 +429,15 @@ export default function StaysPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {printStayData && (
+        <TravelerCardReceipt
+          client={printStayData.client}
+          stay={printStayData.stay}
+          roomNumber={printStayData.roomNumber}
+          onClose={() => setPrintStayData(null)}
+        />
+      )}
     </Container>
   );
 }

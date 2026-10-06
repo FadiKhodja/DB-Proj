@@ -25,12 +25,14 @@ import IconButton from "@mui/material/IconButton";
 import ImageIcon from "@mui/icons-material/Image";
 import PhotoIcon from "@mui/icons-material/Photo";
 import DeleteIcon from "@mui/icons-material/Delete";
+import PrintIcon from "@mui/icons-material/Print";
 import { StayStatusBadge } from "@/components/atoms/StatusBadge";
 import { useT } from "@/hooks/useLocale";
 import type { Client, Stay } from "@/types";
 import { apiFetch } from "@/lib/api";
 import Link from "next/link";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import TravelerCardReceipt from "@/components/organisms/TravelerCardReceipt";
 
 interface ClientDetailData {
   client: Client;
@@ -49,6 +51,7 @@ export default function ClientDetailPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [printCardData, setPrintCardData] = useState<{ client: Client; stay?: Stay; roomNumber?: string } | null>(null);
 
   useEffect(() => {
     apiFetch<ClientDetailData>(`/clients/${id}`)
@@ -75,21 +78,33 @@ export default function ClientDetailPage() {
   if (!data) return null;
 
   const { client, stays } = data;
+  const latestStay = stays.length > 0 ? stays[0] : undefined;
+  const latestRoomNum = latestStay && typeof latestStay.roomId === "object" ? latestStay.roomId.roomNumber : undefined;
 
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 4, flexWrap: "wrap" }}>
-        <Button variant="text" startIcon={<ArrowBackIcon />} onClick={() => router.back()} sx={{ mb: 1 }}>
-          {t("clients")}
-        </Button>
-        <Box>
-          <Typography variant="h3" gutterBottom>
-            {client.firstName} {client.lastName}
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            {t("footer.registeredOn")}: {formatDate(client.createdAt)}
-          </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 4, flexWrap: "wrap", gap: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
+          <Button variant="text" startIcon={<ArrowBackIcon />} onClick={() => router.back()} sx={{ mb: 1 }}>
+            {t("clients")}
+          </Button>
+          <Box>
+            <Typography variant="h3" gutterBottom>
+              {client.firstName} {client.lastName}
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+              {t("footer.registeredOn")}: {formatDate(client.createdAt)}
+            </Typography>
+          </Box>
         </Box>
+        <Button
+          variant="contained"
+          color="primary"
+          startIcon={<PrintIcon />}
+          onClick={() => setPrintCardData({ client, stay: latestStay, roomNumber: latestRoomNum })}
+        >
+          {t("printTravelerCard") || "طباعة بطاقة المسافر"}
+        </Button>
       </Box>
 
       <Grid container spacing={3}>
@@ -336,6 +351,15 @@ export default function ClientDetailPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {printCardData && (
+        <TravelerCardReceipt
+          client={printCardData.client}
+          stay={printCardData.stay}
+          roomNumber={printCardData.roomNumber}
+          onClose={() => setPrintCardData(null)}
+        />
+      )}
     </Container>
   );
 }
