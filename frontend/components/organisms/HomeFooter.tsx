@@ -1,5 +1,6 @@
 "use client";
 import { useT } from "@/hooks/useLocale";
+import Image from "next/image";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -68,14 +69,12 @@ export default function HomeFooter() {
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  width: 56,
-                  height: 56,
-                  borderRadius: 2,
-                  mb: 3,
-                  background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
+                  width: 64,
+                  height: 74,
+                  mb: 2,
                 }}
               >
-                <HotelIcon sx={{ fontSize: 28, color: "#fff" }} />
+                <Image src="/logo.png" alt={t("appName")} width={64} height={74} style={{ objectFit: "contain" }} />
               </Box>
               <Typography variant="h5" fontWeight={700} gutterBottom color="inherit">
                 {t("appName")}

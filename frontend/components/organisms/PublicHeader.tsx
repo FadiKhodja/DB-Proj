@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import Link from "next/link";
-import HotelIcon from "@mui/icons-material/Hotel";
+import Image from "next/image";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useT } from "@/hooks/useLocale";
 
@@ -18,16 +18,15 @@ export default function PublicHeader() {
           <Box display="flex" alignItems="center" gap={1.5} sx={{ me: 2 }}>
             <Box
               sx={{
+                position: "relative",
+                width: 42,
+                height: 48,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 40,
-                height: 40,
-                borderRadius: 2,
-                background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
               }}
             >
-              <HotelIcon sx={{ fontSize: 22, color: "#fff" }} />
+              <Image src="/logo.png" alt={t("appName")} width={42} height={48} style={{ objectFit: "contain" }} />
             </Box>
             <Typography variant="h6" fontWeight={700} color="text.primary">
               {t("appName")}

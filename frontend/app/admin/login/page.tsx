@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -9,7 +10,6 @@ import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
-import HotelIcon from "@mui/icons-material/Hotel";
 import { apiFetch } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errorCodes";
 import { setToken, isAuthenticated } from "@/lib/auth";
@@ -55,15 +55,13 @@ export default function LoginPage() {
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            width: 64,
-            height: 64,
-            borderRadius: 3,
-            background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
+            width: 72,
+            height: 84,
             mb: 3,
-            boxShadow: "0 6px 16px rgba(111,51,26,0.25)",
+            filter: "drop-shadow(0 6px 16px rgba(111,51,26,0.2))",
           }}
         >
-          <HotelIcon sx={{ fontSize: 32, color: "#fff" }} />
+          <Image src="/logo.png" alt={t("appName")} width={72} height={84} style={{ objectFit: "contain" }} />
         </Box>
         <Typography variant="h3" fontWeight={700} gutterBottom>
           {t("welcomeBack")}

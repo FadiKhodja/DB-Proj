@@ -1,12 +1,13 @@
 "use client";
 import { useT } from "@/hooks/useLocale";
-import HotelIcon from "@mui/icons-material/Hotel";
-import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import Image from "next/image";
 import Link from "next/link";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import HotelIcon from "@mui/icons-material/Hotel";
+import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import { ReactNode } from "react";
 
 interface HomeHeroProps {
@@ -58,15 +59,15 @@ export default function HomeHero({ children }: HomeHeroProps) {
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              width: { xs: 80, sm: 96 },
-              height: { xs: 80, sm: 96 },
-              borderRadius: 3,
-              mb: 5,
-              background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
-              boxShadow: "0 16px 48px rgba(111,51,26,0.4)",
+              width: { xs: 120, sm: 150 },
+              height: { xs: 140, sm: 175 },
+              mb: 4,
+              filter: "drop-shadow(0 12px 24px rgba(111,51,26,0.18))",
+              transition: "transform 0.3s ease",
+              "&:hover": { transform: "scale(1.03)" },
             }}
           >
-            <HotelIcon sx={{ fontSize: { xs: 40, sm: 48 }, color: "#fff" }} />
+            <Image src="/logo.png" alt={t("appName")} width={150} height={175} priority style={{ objectFit: "contain", width: "100%", height: "auto" }} />
           </Box>
 
           <Typography

@@ -13,6 +13,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Divider from "@mui/material/Divider";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { clearToken } from "@/lib/auth";
@@ -69,16 +70,14 @@ export default function Navbar() {
           <Box display="flex" alignItems="center" gap={1.5} sx={{ me: 2 }}>
             <Box
               sx={{
+                width: 38,
+                height: 44,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 36,
-                height: 36,
-                borderRadius: 2,
-                background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
               }}
             >
-              <HotelIcon sx={{ fontSize: 20, color: "#fff" }} />
+              <Image src="/logo.png" alt={t("appName")} width={38} height={44} style={{ objectFit: "contain" }} />
             </Box>
             <Typography variant="h6" fontWeight={700} color="text.primary" sx={{ fontSize: { xs: "1.1rem", sm: "1.25rem" } }}>
               {t("appName")}
@@ -155,16 +154,14 @@ export default function Navbar() {
           <Box display="flex" alignItems="center" gap={1.5}>
             <Box
               sx={{
+                width: 36,
+                height: 42,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 36,
-                height: 36,
-                borderRadius: 2,
-                background: "linear-gradient(135deg, #6f331a 0%, #8c4a2f 100%)",
               }}
             >
-              <HotelIcon sx={{ fontSize: 20, color: "#fff" }} />
+              <Image src="/logo.png" alt={t("appName")} width={36} height={42} style={{ objectFit: "contain" }} />
             </Box>
             <Typography variant="h6" fontWeight={700}>
               {t("appName")}
