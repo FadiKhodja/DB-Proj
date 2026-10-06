@@ -172,12 +172,30 @@ export default function HomeFooter() {
             </Typography>
             <Stack spacing={1.5}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
-                <FacebookIcon sx={{ fontSize: 24, color: "#ffb599" }} />
-                <Typography variant="body2">{t("footer.facebook")}</Typography>
+                <FacebookIcon sx={{ fontSize: 24, color: "#1877f2" }} />
+                <Typography variant="body2">
+                  <Link
+                    href={t("footer.facebookUrl")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={linkSx as React.CSSProperties}
+                  >
+                    {t("footer.facebook")}
+                  </Link>
+                </Typography>
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
-                <WhatsAppIcon sx={{ fontSize: 24, color: "#44d62c" }} />
-                <Typography variant="body2">{t("footer.whatsapp")}</Typography>
+                <WhatsAppIcon sx={{ fontSize: 24, color: "#25d366" }} />
+                <Typography variant="body2">
+                  <Link
+                    href={t("footer.whatsappUrl")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={linkSx as React.CSSProperties}
+                  >
+                    {t("footer.whatsapp")} ({t("footer.whatsappPhone")})
+                  </Link>
+                </Typography>
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, color: "#ebe8e1" }}>
                 <MapIcon sx={{ fontSize: 24, color: "#ffb599" }} />
