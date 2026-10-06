@@ -3,7 +3,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
 type FetchOptions = RequestInit & { params?: Record<string, string | number | boolean | undefined> };
 
 function buildUrl(path: string, params?: FetchOptions["params"]): string {
-  const url = new URL(`${API_URL}${path.startsWith("/") ? path : `/${path}`}`);
+  const fullPath = `${API_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const base = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+  const url = new URL(fullPath, base);
   if (params) {
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
