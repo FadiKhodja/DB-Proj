@@ -3,6 +3,8 @@ export type RoomStatus = "AVAILABLE" | "OCCUPIED" | "MAINTENANCE";
 export type RoomType = "SINGLE" | "DOUBLE" | "TRIPLE" | "SUITE" | "OTHER";
 export type StayStatus = "RESERVED" | "ACTIVE" | "COMPLETED" | "CANCELLED";
 
+export type MaritalStatus = "SINGLE" | "MARRIED" | "DIVORCED" | "WIDOWED";
+
 export interface Client {
   _id: string;
   firstName: string;
@@ -12,9 +14,17 @@ export interface Client {
   nationality?: string;
   phone?: string;
   address?: string;
+  maritalStatus?: MaritalStatus;
+  profession?: string;
+  wilaya?: string;
+  commune?: string;
   documentType: DocumentType;
   documentNumber: string;
+  documentIssueDate?: string;
+  documentIssuePlace?: string;
   documentImageUrl?: string;
+  familyBookNumber?: string;
+  familyBookImageUrl?: string;
   staysCount?: number;
   notes?: string;
   createdAt: string;
@@ -43,6 +53,9 @@ export interface Stay {
   expectedCheckOut: string;
   actualCheckOut?: string;
   status: StayStatus;
+  childrenUnder15?: string;
+  visaNumber?: string;
+  entryDateToAlgeria?: string;
   notes?: string;
   createdAt: string;
   updatedAt: string;
