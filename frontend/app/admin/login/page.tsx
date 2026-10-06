@@ -14,7 +14,6 @@ import { apiFetch } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errorCodes";
 import { setToken, isAuthenticated } from "@/lib/auth";
 import { useT } from "@/hooks/useLocale";
-import LanguageSwitcher from "@/components/organisms/LanguageSwitcher";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -50,9 +49,6 @@ export default function LoginPage() {
 
   return (
     <Container maxWidth="sm" sx={{ py: 8 }}>
-      <Box display="flex" justifyContent="flex-end" mb={2}>
-        <LanguageSwitcher />
-      </Box>
       <Box textAlign="center" mb={5}>
         <Box
           sx={{

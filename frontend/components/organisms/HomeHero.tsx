@@ -106,28 +106,6 @@ export default function HomeHero({ children }: HomeHeroProps) {
             >
               {t("registration")}
             </Button>
-            <Button
-              variant="outlined"
-              size="large"
-              component={Link}
-              href="#room-types"
-              sx={{
-                px: 4,
-                py: 1.5,
-                borderRadius: 2,
-                fontSize: "1rem",
-                fontWeight: 600,
-                borderWidth: "2px",
-                borderColor: "#6f331a",
-                color: "#6f331a",
-                "&:hover": {
-                  backgroundColor: "#fff5f0",
-                  borderColor: "#8c4a2f",
-                },
-              }}
-            >
-              {t("ourRooms")}
-            </Button>
           </Stack>
 
           {children && (
