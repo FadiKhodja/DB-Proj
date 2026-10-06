@@ -90,7 +90,9 @@ export default function ClientsPage() {
           sx={{ minWidth: 280 }}
           InputProps={{
             startAdornment: (
-              <span style={{ color: "#53433d", display: "flex", alignItems: "center" }}>🔍</span>
+              <Box component="span" sx={{ color: "#53433d", display: "flex", alignItems: "center", me: 1 }}>
+                🔍
+              </Box>
             ),
           }}
         />

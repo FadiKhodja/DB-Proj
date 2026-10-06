@@ -41,7 +41,7 @@ export function errorCodeToTranslationKey(code: string): string {
     ROOM_HAS_HISTORY: "errors.roomHasHistory",
     ROOM_MAINTENANCE: "errors.roomHasHistory",
     STAY_NOT_FOUND: "errors.notFound",
-    INVALID_DATES: "errors.requestFailed",
+    INVALID_DATES: "errors.invalidDates",
     INVALID_STATUS_TRANSITION: "errors.requestFailed",
     STAY_IMMUTABLE: "errors.requestFailed",
   };

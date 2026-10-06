@@ -153,6 +153,9 @@ export default function StaysPage() {
       if (!payload.clientId || !payload.roomId || !payload.checkIn || !payload.expectedCheckOut) {
         throw new Error(t("requiredFields"));
       }
+      if (new Date(payload.expectedCheckOut) <= new Date(payload.checkIn)) {
+        throw new Error(t("errors.invalidDates"));
+      }
       await apiFetch("/stays", { method: "POST", body: JSON.stringify(payload) });
       setNewStayDialogOpen(false);
       fetchAll();
@@ -348,6 +351,8 @@ export default function StaysPage() {
             <Autocomplete
               options={clients}
               getOptionLabel={getClientLabel}
+              dir={isRtl ? "rtl" : "ltr"}
+              sx={{ "& .MuiAutocomplete-option": { textAlign: isRtl ? "right" : "left" } }}
               renderInput={(params) => (
                 <TextField {...params} label={t("clientLabel")} fullWidth required />
               )}
@@ -360,6 +365,8 @@ export default function StaysPage() {
             <Autocomplete
               options={rooms}
               getOptionLabel={getRoomLabel}
+              dir={isRtl ? "rtl" : "ltr"}
+              sx={{ "& .MuiAutocomplete-option": { textAlign: isRtl ? "right" : "left" } }}
               renderInput={(params) => (
                 <TextField {...params} label={t("availableRoomLabel")} fullWidth required />
               )}

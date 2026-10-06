@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
@@ -12,8 +12,9 @@ import Alert from "@mui/material/Alert";
 import HotelIcon from "@mui/icons-material/Hotel";
 import { apiFetch } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errorCodes";
-import { setToken } from "@/lib/auth";
+import { setToken, isAuthenticated } from "@/lib/auth";
 import { useT } from "@/hooks/useLocale";
+import LanguageSwitcher from "@/components/organisms/LanguageSwitcher";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,6 +23,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated()) {
+      router.replace("/admin/dashboard");
+    }
+  }, [router]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,6 +50,9 @@ export default function LoginPage() {
 
   return (
     <Container maxWidth="sm" sx={{ py: 8 }}>
+      <Box display="flex" justifyContent="flex-end" mb={2}>
+        <LanguageSwitcher />
+      </Box>
       <Box textAlign="center" mb={5}>
         <Box
           sx={{

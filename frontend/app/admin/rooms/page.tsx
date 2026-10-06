@@ -114,8 +114,20 @@ export default function RoomsPage() {
   };
 
   const handleSave = async () => {
-    setSaving(true);
     setDialogError(null);
+    if (!formData.roomNumber.trim()) {
+      setDialogError(t("roomNumberLabel") + ": " + t("errors.notFound"));
+      return;
+    }
+    if (formData.capacity <= 0) {
+      setDialogError(t("capacityLabel") + " > 0");
+      return;
+    }
+    if (formData.floor < 0) {
+      setDialogError(t("floorLabel") + " >= 0");
+      return;
+    }
+    setSaving(true);
     try {
       if (editingRoom) {
         await apiFetch(`/rooms/${editingRoom._id}`, {
