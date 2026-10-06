@@ -5,6 +5,13 @@ import * as ctrl from "../controllers/registrationController";
 const router = Router();
 
 // Public — no auth required (mobile-friendly registration form)
-router.post("/", upload.single("documentImage"), ctrl.register);
+router.post(
+  "/",
+  upload.fields([
+    { name: "documentImage", maxCount: 1 },
+    { name: "familyBookImage", maxCount: 1 },
+  ]),
+  ctrl.register
+);
 
 export default router;

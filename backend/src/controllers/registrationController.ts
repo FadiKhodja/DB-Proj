@@ -8,8 +8,10 @@ import { assertRoomAvailable } from "../services/availabilityService";
 import { syncRoomOccupancy } from "../services/roomService";
 import { uploadBufferToCloudinary, deleteFromCloudinary } from "../utils/cloudinaryUpload";
 
+type MulterFiles = { [fieldname: string]: Express.Multer.File[] };
+
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
-  let uploadedPublicId: string | null = null;
+  const uploadedPublicIds: string[] = [];
   try {
     const data = registrationSchema.parse(req.body);
 
@@ -25,25 +27,60 @@ export async function register(req: Request, res: Response, next: NextFunction):
 
     await assertRoomAvailable(String(room._id), data.checkIn, data.expectedCheckOut);
 
-    // Handle optional document photo (upload before DB writes; cleanup on failure)
-    let documentImageUrl: string | undefined;
-    let documentCloudinaryPublicId: string | undefined;
-    const file = (req as unknown as { file?: Express.Multer.File }).file;
-    if (file) {
-      const result = await uploadBufferToCloudinary(file.buffer, "msila-motel/documents");
-      documentImageUrl = result.secure_url;
-      documentCloudinaryPublicId = result.public_id;
-      uploadedPublicId = result.public_id;
-    }
+    const files = (req as unknown as { files?: MulterFiles }).files;
+    const documentFile = files?.documentImage?.[0];
+    const familyBookFile = files?.familyBookImage?.[0];
 
     // Returning-client logic: find by documentType + normalized documentNumber
     let client = await findClientByDocument(data.documentType, data.documentNumber);
-    let isReturning = false;
+    const isReturning = !!client;
+
+    // Document image is required for new clients
+    if (!isReturning && !documentFile) {
+      res.status(400).json({ message: "ID Document photo is required", code: "DOCUMENT_IMAGE_REQUIRED" });
+      return;
+    }
+
+    // Family Book image is required for married new clients
+    if (!isReturning && data.maritalStatus === "MARRIED" && !familyBookFile) {
+      res.status(400).json({ message: "Family Book photo is required when married", code: "FAMILY_BOOK_REQUIRED" });
+      return;
+    }
+
+    let documentImageUrl: string | undefined;
+    let documentCloudinaryPublicId: string | undefined;
+    if (documentFile) {
+      const result = await uploadBufferToCloudinary(documentFile.buffer, "msila-motel/documents");
+      documentImageUrl = result.secure_url;
+      documentCloudinaryPublicId = result.public_id;
+      uploadedPublicIds.push(result.public_id);
+    }
+
+    let familyBookImageUrl: string | undefined;
+    let familyBookCloudinaryPublicId: string | undefined;
+    if (familyBookFile) {
+      const result = await uploadBufferToCloudinary(familyBookFile.buffer, "msila-motel/family_books");
+      familyBookImageUrl = result.secure_url;
+      familyBookCloudinaryPublicId = result.public_id;
+      uploadedPublicIds.push(result.public_id);
+    }
 
     if (client) {
-      isReturning = true;
-      // Do NOT overwrite existing client identity; preserve existing data.
-      // Optionally could flag mismatch for admin review, but per spec we keep existing info unchanged.
+      // Return guest: update images if not present
+      if (documentImageUrl && !client.documentImageUrl) {
+        client.documentImageUrl = documentImageUrl;
+        client.documentCloudinaryPublicId = documentCloudinaryPublicId;
+      }
+      if (familyBookImageUrl && !client.familyBookImageUrl) {
+        client.familyBookImageUrl = familyBookImageUrl;
+        client.familyBookCloudinaryPublicId = familyBookCloudinaryPublicId;
+      }
+      if (data.maritalStatus) client.maritalStatus = data.maritalStatus;
+      if (data.profession) client.profession = data.profession;
+      if (data.wilaya) client.wilaya = data.wilaya;
+      if (data.commune) client.commune = data.commune;
+      if (data.familyBookNumber) client.familyBookNumber = data.familyBookNumber;
+      await client.save();
     } else {
       const docFields = buildClientDocumentFields(data.documentType, data.documentNumber);
       client = await Client.create({
@@ -52,26 +89,22 @@ export async function register(req: Request, res: Response, next: NextFunction):
         dateOfBirth: data.dateOfBirth ?? undefined,
         placeOfBirth: data.placeOfBirth ?? undefined,
         nationality: data.nationality ?? undefined,
+        maritalStatus: data.maritalStatus ?? "SINGLE",
+        profession: data.profession ?? undefined,
+        wilaya: data.wilaya ?? undefined,
+        commune: data.commune ?? undefined,
         phone: data.phone ?? undefined,
         address: data.address ?? undefined,
         ...docFields,
+        documentIssueDate: data.documentIssueDate ?? undefined,
+        documentIssuePlace: data.documentIssuePlace ?? undefined,
         documentImageUrl,
         documentCloudinaryPublicId,
+        familyBookNumber: data.familyBookNumber ?? undefined,
+        familyBookImageUrl,
+        familyBookCloudinaryPublicId,
         notes: data.notes ?? undefined,
       });
-    }
-
-    // If returning client and they uploaded a new document image, store it if client has none
-    if (isReturning && documentImageUrl && !client.documentImageUrl) {
-      client.documentImageUrl = documentImageUrl;
-      client.documentCloudinaryPublicId = documentCloudinaryPublicId;
-      await client.save();
-    } else if (isReturning && uploadedPublicId && client.documentImageUrl) {
-      // Returning client already has doc image; clean up the just-uploaded one to avoid orphan
-      // Only if we didn't just save it above — i.e., client already had an image
-      // We already set uploadedPublicId; if we didn't attach it, delete it
-      const wasAttached = client.documentCloudinaryPublicId === uploadedPublicId;
-      if (!wasAttached) await deleteFromCloudinary(uploadedPublicId);
     }
 
     const stay = await Stay.create({
@@ -80,6 +113,9 @@ export async function register(req: Request, res: Response, next: NextFunction):
       checkIn: data.checkIn,
       expectedCheckOut: data.expectedCheckOut,
       status: "RESERVED",
+      childrenUnder15: data.childrenUnder15 ?? undefined,
+      visaNumber: data.visaNumber ?? undefined,
+      entryDateToAlgeria: data.entryDateToAlgeria ?? undefined,
       notes: data.notes ?? undefined,
     });
 
@@ -94,14 +130,16 @@ export async function register(req: Request, res: Response, next: NextFunction):
       stay: populatedStay,
     });
   } catch (err) {
-    // Clean up orphan upload if DB failed after upload
-    if (uploadedPublicId) {
-      // Check if any client now references it; if not, delete
-      const stillReferenced = await Client.exists({ documentCloudinaryPublicId: uploadedPublicId });
-      if (!stillReferenced) await deleteFromCloudinary(uploadedPublicId);
+    // Clean up orphan uploads if DB failed
+    for (const pubId of uploadedPublicIds) {
+      const stillReferenced =
+        (await Client.exists({ documentCloudinaryPublicId: pubId })) ||
+        (await Client.exists({ familyBookCloudinaryPublicId: pubId }));
+      if (!stillReferenced) {
+        await deleteFromCloudinary(pubId).catch(() => {});
+      }
     }
     if (err && typeof err === "object" && "code" in err && (err as { code: number }).code === 11000) {
-      // Race: client was created concurrently between find and create
       res.status(409).json({ message: "A client with this document was just created. Please retry.", code: "DUPLICATE_DOCUMENT" });
       return;
     }

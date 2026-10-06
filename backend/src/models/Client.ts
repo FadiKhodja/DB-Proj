@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export type DocumentType = "NATIONAL_ID" | "PASSPORT" | "DRIVING_LICENSE" | "RESIDENCE_CARD" | "OTHER";
+export type MaritalStatus = "SINGLE" | "MARRIED" | "DIVORCED" | "WIDOWED";
 
 export interface IClient extends Document {
   firstName: string;
@@ -8,14 +9,23 @@ export interface IClient extends Document {
   dateOfBirth?: Date;
   placeOfBirth?: string;
   nationality?: string;
+  maritalStatus?: MaritalStatus;
+  profession?: string;
+  wilaya?: string;
+  commune?: string;
   phone?: string;
   address?: string;
   documentType: DocumentType;
   documentNumber: string;
   /** Normalized form: UPPERCASE, no whitespace — used for uniqueness */
   documentNumberNormalized: string;
+  documentIssueDate?: Date;
+  documentIssuePlace?: string;
   documentImageUrl?: string;
   documentCloudinaryPublicId?: string;
+  familyBookNumber?: string;
+  familyBookImageUrl?: string;
+  familyBookCloudinaryPublicId?: string;
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -28,6 +38,14 @@ const ClientSchema = new Schema<IClient>(
     dateOfBirth: { type: Date },
     placeOfBirth: { type: String, trim: true, maxlength: 120 },
     nationality: { type: String, trim: true, maxlength: 80 },
+    maritalStatus: {
+      type: String,
+      enum: ["SINGLE", "MARRIED", "DIVORCED", "WIDOWED"],
+      default: "SINGLE",
+    },
+    profession: { type: String, trim: true, maxlength: 120 },
+    wilaya: { type: String, trim: true, maxlength: 120 },
+    commune: { type: String, trim: true, maxlength: 120 },
     phone: { type: String, trim: true, maxlength: 30 },
     address: { type: String, trim: true, maxlength: 300 },
     documentType: {
@@ -37,8 +55,13 @@ const ClientSchema = new Schema<IClient>(
     },
     documentNumber: { type: String, required: true, trim: true, maxlength: 80 },
     documentNumberNormalized: { type: String, required: true, trim: true },
+    documentIssueDate: { type: Date },
+    documentIssuePlace: { type: String, trim: true, maxlength: 120 },
     documentImageUrl: { type: String, trim: true },
     documentCloudinaryPublicId: { type: String, trim: true },
+    familyBookNumber: { type: String, trim: true, maxlength: 150 },
+    familyBookImageUrl: { type: String, trim: true },
+    familyBookCloudinaryPublicId: { type: String, trim: true },
     notes: { type: String, trim: true, maxlength: 1000 },
   },
   { timestamps: true }

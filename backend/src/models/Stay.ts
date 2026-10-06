@@ -9,6 +9,9 @@ export interface IStay extends Document {
   expectedCheckOut: Date;
   actualCheckOut?: Date;
   status: StayStatus;
+  childrenUnder15?: string;
+  visaNumber?: string;
+  entryDateToAlgeria?: Date;
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -27,6 +30,9 @@ const StaySchema = new Schema<IStay>(
       default: "RESERVED",
       index: true,
     },
+    childrenUnder15: { type: String, trim: true, maxlength: 300 },
+    visaNumber: { type: String, trim: true, maxlength: 100 },
+    entryDateToAlgeria: { type: Date },
     notes: { type: String, trim: true, maxlength: 1000 },
   },
   { timestamps: true }
