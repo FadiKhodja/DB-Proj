@@ -10,6 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("appNameEn"),
     description: t("tagline"),
+    icons: {
+      icon: "/logo.png",
+      shortcut: "/logo.png",
+      apple: "/logo.png",
+    },
     openGraph: {
       title: t("appNameEn"),
       description: t("tagline"),
@@ -28,6 +33,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={lang} dir={dir}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="icon" href="/favicon.ico" />
+      </head>
       <body className={isRtl ? "rtl" : "ltr"}>
         <NextIntlClientProvider messages={messages}>
           <Providers locale={locale as "ar" | "fr"}>{children}</Providers>
