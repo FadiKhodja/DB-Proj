@@ -9,7 +9,9 @@ export async function connectDB(): Promise<void> {
     return;
   }
   mongoose.set("strictQuery", true);
-  await mongoose.connect(env.mongodbUri);
+  await mongoose.connect(env.mongodbUri, {
+    serverSelectionTimeoutMS: 5000,
+  });
   isConnected = true;
   console.log("[db] Connected to MongoDB");
 }
