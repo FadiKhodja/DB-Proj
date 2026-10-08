@@ -137,9 +137,9 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                   <p className="text-xs text-gray-700">حي العرقوب شارع العقيد الحواس المسيلة</p>
                   <p className="text-xs text-gray-700 font-mono">
                     <span>الثابت: </span>
-                    <bdi dir="ltr" className="font-mono">039 96 34 82</bdi>
+                    <bdi dir="ltr" className="font-mono">039963482</bdi>
                     <span> / النقال: </span>
-                    <bdi dir="ltr" className="font-mono">0557 74 02 13</bdi>
+                    <bdi dir="ltr" className="font-mono">0557740213</bdi>
                   </p>
                 </div>
               </div>
