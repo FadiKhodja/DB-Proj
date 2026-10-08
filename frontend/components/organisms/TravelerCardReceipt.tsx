@@ -148,7 +148,7 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                 بطاقة المسافرين
               </h2>
               <div className="text-lg font-bold border-2 border-black px-4 py-1 bg-white">
-                غرفة رقم : <span className="font-mono">{roomNumber || "—"}</span>
+                غرفة رقم : <span className="dir-ltr font-mono" dir="ltr">{roomNumber || "—"}</span>
               </div>
             </div>
           </div>
@@ -169,7 +169,7 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
             <div className="grid grid-cols-2 gap-4 border-b border-gray-300 pb-2">
               <div>
                 <span className="font-bold ml-2">تاريخ الميلاد :</span>
-                <span>{client.dateOfBirth || "—"}</span>
+                <span className="dir-ltr font-mono" dir="ltr">{client.dateOfBirth || "—"}</span>
               </div>
               <div>
                 <span className="font-bold ml-2">مكان الميلاد :</span>
@@ -211,7 +211,7 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
               </div>
               <div>
                 <span className="font-bold ml-2">رقم الهاتف :</span>
-                <span className="font-mono">{client.phone || "—"}</span>
+                <span className="dir-ltr font-mono" dir="ltr">{client.phone || "—"}</span>
               </div>
             </div>
 
@@ -224,13 +224,13 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                 </div>
                 <div>
                   <span className="font-bold ml-2">رقم الوثيقة :</span>
-                  <span className="font-mono font-bold text-black">{client.documentNumber || "—"}</span>
+                  <span className="dir-ltr font-mono font-bold text-black" dir="ltr">{client.documentNumber || "—"}</span>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <span className="font-bold ml-2">تاريخ الصدور :</span>
-                  <span>{client.documentIssueDate || "—"}</span>
+                  <span className="dir-ltr font-mono" dir="ltr">{client.documentIssueDate || "—"}</span>
                 </div>
                 <div>
                   <span className="font-bold ml-2">مكان الصدور :</span>
@@ -242,7 +242,7 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
             {/* Family Book Details (If married or provided) */}
             <div className="border-b border-gray-300 pb-2">
               <span className="font-bold ml-2">دفتر عائلي رقم وبتاريخ :</span>
-              <span>{client.familyBookNumber || "—"}</span>
+              <span className="dir-ltr font-mono" dir="ltr">{client.familyBookNumber || "—"}</span>
             </div>
 
             {/* Children Details */}
@@ -256,11 +256,11 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
               <div className="grid grid-cols-2 gap-4 border-b border-gray-300 pb-2 bg-amber-50/50 p-2 rounded">
                 <div>
                   <span className="font-bold ml-2">رقم التأشيرة :</span>
-                  <span>{stay?.visaNumber || "—"}</span>
+                  <span className="dir-ltr font-mono" dir="ltr">{stay?.visaNumber || "—"}</span>
                 </div>
                 <div>
                   <span className="font-bold ml-2">تاريخ الدخول للجزائر :</span>
-                  <span>{stay?.entryDateToAlgeria || "—"}</span>
+                  <span className="dir-ltr font-mono" dir="ltr">{stay?.entryDateToAlgeria || "—"}</span>
                 </div>
               </div>
             )}
@@ -269,11 +269,11 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
             <div className="grid grid-cols-2 gap-4 border-t-2 border-black pt-3 mt-4">
               <div>
                 <span className="font-bold ml-2">تاريخ الدخول (الوصول) :</span>
-                <span className="font-bold text-black">{formattedCheckIn}</span>
+                <span className="dir-ltr font-mono font-bold text-black" dir="ltr">{formattedCheckIn}</span>
               </div>
               <div>
                 <span className="font-bold ml-2">تاريخ الخروج (المغادرة) :</span>
-                <span className="font-bold text-black">{formattedCheckOut}</span>
+                <span className="dir-ltr font-mono font-bold text-black" dir="ltr">{formattedCheckOut}</span>
               </div>
             </div>
           </div>

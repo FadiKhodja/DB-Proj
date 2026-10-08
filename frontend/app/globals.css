@@ -129,3 +129,28 @@ a, button, input, select, textarea, [role="button"] {
   margin-right: 8px !important;
   margin-left: 0 !important;
 }
+
+/* ==========================================================================
+   Bidirectional Number & Date Isolation (LTR Numbers in RTL Mode)
+   Ensures digits, dates, phone numbers, room numbers, & document IDs remain LTR.
+   ========================================================================== */
+
+.dir-ltr,
+.font-mono,
+.num-ltr,
+.bidi-isolate,
+input[type="tel"],
+input[type="number"],
+input[type="date"] {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
+
+[dir="rtl"] .dir-ltr,
+[dir="rtl"] .font-mono,
+[dir="rtl"] .num-ltr,
+[dir="rtl"] .bidi-isolate {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  display: inline-block;
+}

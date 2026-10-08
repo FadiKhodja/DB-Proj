@@ -134,7 +134,7 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
               {/* Row 3: Né le */}
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">تاريخ الميلاد (Né le) :</td>
-                <td className="p-2 font-mono">{client.dateOfBirth ? formatDateString(client.dateOfBirth) : "—"}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{client.dateOfBirth ? formatDateString(client.dateOfBirth) : "—"}</td>
               </tr>
               {/* Row 4: Place of Birth */}
               <tr className="border-b border-black">
@@ -159,7 +159,7 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
               {/* Row 8: Entry Date & Point */}
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">تاريخ ومكان الدخول إلى الجزائر (Date et point d&apos;entrée) :</td>
-                <td className="p-2 font-mono">
+                <td className="p-2 font-mono dir-ltr" dir="ltr">
                   {client.entryDateToAlgeria ? formatDateString(client.entryDateToAlgeria) : (stay?.entryDateToAlgeria ? formatDateString(stay.entryDateToAlgeria) : "—")}
                   {client.entryPointToAlgeria ? ` — ${client.entryPointToAlgeria}` : ""}
                 </td>
@@ -173,15 +173,15 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">جواز السفر رقم (Passeport N°) :</td>
-                <td className="p-2 font-mono font-bold">{client.documentNumber || "—"}</td>
+                <td className="p-2 font-mono font-bold dir-ltr" dir="ltr">{client.documentNumber || "—"}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">صادر بتاريخ (Délivré le) :</td>
-                <td className="p-2 font-mono">{formatDateString(client.passportIssueDate || client.documentIssueDate)}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{formatDateString(client.passportIssueDate || client.documentIssueDate)}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">صالح إلى غاية تاريخ (Expiration le) :</td>
-                <td className="p-2 font-mono">{formatDateString(client.passportExpiryDate)}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{formatDateString(client.passportExpiryDate)}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">عن السلطات بـ (Autorisé par) :</td>
@@ -196,15 +196,15 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">رقم بطاقة المقيم (Carte séjour N°) :</td>
-                <td className="p-2 font-mono">{client.residenceCardNumber || "—"}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{client.residenceCardNumber || "—"}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">صادرة بتاريخ (Délivrée le) :</td>
-                <td className="p-2 font-mono">{formatDateString(client.residenceCardIssueDate)}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{formatDateString(client.residenceCardIssueDate)}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">نهاية الصلاحية (Fin de vie) :</td>
-                <td className="p-2 font-mono">{formatDateString(client.residenceCardExpiryDate)}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{formatDateString(client.residenceCardExpiryDate)}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">الجهة المصدرة (Chemin exportation) :</td>
@@ -219,15 +219,15 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">رقم التأشيرة (Visa N°) :</td>
-                <td className="p-2 font-mono">{client.visaNumber || stay?.visaNumber || "—"}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{client.visaNumber || stay?.visaNumber || "—"}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">تاريخ الصدور (Date de sortie) :</td>
-                <td className="p-2 font-mono">{formatDateString(client.visaIssueDate)}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{formatDateString(client.visaIssueDate)}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">صلاحية التأشيرة (Visa Expiration) :</td>
-                <td className="p-2 font-mono">{formatDateString(client.visaExpiryDate)}</td>
+                <td className="p-2 font-mono dir-ltr" dir="ltr">{formatDateString(client.visaExpiryDate)}</td>
               </tr>
               <tr className="border-b border-black">
                 <td className="p-2 font-bold border-l border-black bg-gray-50">عن القنصلية الجزائرية بـ (Consulat d&apos;Algérie à) :</td>
