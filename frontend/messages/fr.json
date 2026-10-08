@@ -331,7 +331,8 @@
       "roomNumberExists": "Le numéro de chambre existe déjà",
       "clientNotFound": "Client non trouvé",
       "duplicateDocument": "Le numéro de document existe déjà",
-      "invalidDates": "La date de départ doit être ultérieure à la date d'arrivée"
+      "invalidDates": "La date de départ doit être ultérieure à la date d'arrivée",
+      "clientBlacklisted": "Ce client est interdit d'enregistrement. Veuillez contacter l'administration."
     },
     "dateFormats": {
       "short": "dd/MM/yyyy",
@@ -365,6 +366,21 @@
     "printReceipt": "Imprimer la confirmation",
     "registerAnother": "Enregistrer un autre client",
     "retry": "Réessayer",
-    "roomLoadFailed": "Impossible de charger les chambres. Veuillez vérifier votre connexion."
+    "roomLoadFailed": "Impossible de charger les chambres. Veuillez vérifier votre connexion.",
+    "blacklist": "Liste noire",
+    "blocked": "Bloqué",
+    "active": "Actif",
+    "blockClient": "Bloquer le client",
+    "unblockClient": "Débloquer le client",
+    "blacklistReason": "Raison du blocage",
+    "blacklistReasonPlaceholder": "Saisir la raison du blocage (optionnel)...",
+    "blockConfirmTitle": "Confirmer le blocage du client",
+    "unblockConfirmTitle": "Confirmer le déblocage du client",
+    "blockConfirmMsg": "Êtes-vous sûr de vouloir ajouter ce client à la liste noire ? Il ne pourra plus réserver.",
+    "unblockConfirmMsg": "Êtes-vous sûr de vouloir débloquer ce client ?",
+    "filterAll": "Tous",
+    "filterActive": "Actifs",
+    "filterBlacklisted": "Liste noire",
+    "clientBlacklistedNotice": "Attention: Ce client est inscrit sur la liste noire"
   }
 }

@@ -331,7 +331,8 @@
       "roomNumberExists": "رقم الغرفة موجود مسبقاً",
       "clientNotFound": "النزيل غير موجود",
       "duplicateDocument": "رقم الوثيقة موجود مسبقاً",
-      "invalidDates": "تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول"
+      "invalidDates": "تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول",
+      "clientBlacklisted": "هذا الزبون محظور من التسجيل. يرجى الاتصال بالإدارة."
     },
     "dateFormats": {
       "short": "dd/MM/yyyy",
@@ -365,6 +366,21 @@
     "printReceipt": "طباعة التأكيد",
     "registerAnother": "تسجيل نزيل آخر",
     "retry": "إعادة المحاولة",
-    "roomLoadFailed": "تعذر تحميل الغرف. يرجى التحقق من الاتصال."
+    "roomLoadFailed": "تعذر تحميل الغرف. يرجى التحقق من الاتصال.",
+    "blacklist": "قائمة الحظر",
+    "blocked": "محظور",
+    "active": "نشط",
+    "blockClient": "حظر الزبون",
+    "unblockClient": "إلغاء حظر الزبون",
+    "blacklistReason": "سبب الحظر",
+    "blacklistReasonPlaceholder": "اكتب سبب حظر هذا الزبون (اختياري)...",
+    "blockConfirmTitle": "تأكيد حظر الزبون",
+    "unblockConfirmTitle": "تأكيد إلغاء حظر الزبون",
+    "blockConfirmMsg": "هل أنت تأكد من وضع هذا الزبون في قائمة الحظر؟ لن يتمكن من الحجز في المرقد.",
+    "unblockConfirmMsg": "هل أنت تأكد من إلغاء حظر هذا الزبون وتمكينه من الحجز مجدداً؟",
+    "filterAll": "الكل",
+    "filterActive": "النشطين",
+    "filterBlacklisted": "المحظورين (قائمة الحظر)",
+    "clientBlacklistedNotice": "تنبيه: هذا الزبون مدرج في قائمة الحظر والمقاطعة"
   }
 }

@@ -43,6 +43,9 @@ export interface Client {
   visitReason?: string;
   visitPlace?: string;
   entryDateToAlgeria?: string;
+  isBlacklisted?: boolean;
+  blacklistReason?: string;
+  blacklistedAt?: string;
   staysCount?: number;
   notes?: string;
   createdAt: string;
