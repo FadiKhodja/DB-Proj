@@ -158,7 +158,7 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
               </tr>
               {/* Row 8: Entry Date & Point */}
               <tr className="border-b border-black">
-                <td className="p-2 font-bold border-l border-black bg-gray-50">تاريخ ومكان الدخول إلى الجزائر (Date et point d'entrée) :</td>
+                <td className="p-2 font-bold border-l border-black bg-gray-50">تاريخ ومكان الدخول إلى الجزائر (Date et point d&apos;entrée) :</td>
                 <td className="p-2 font-mono">
                   {client.entryDateToAlgeria ? formatDateString(client.entryDateToAlgeria) : (stay?.entryDateToAlgeria ? formatDateString(stay.entryDateToAlgeria) : "—")}
                   {client.entryPointToAlgeria ? ` — ${client.entryPointToAlgeria}` : ""}
@@ -230,11 +230,11 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
                 <td className="p-2 font-mono">{formatDateString(client.visaExpiryDate)}</td>
               </tr>
               <tr className="border-b border-black">
-                <td className="p-2 font-bold border-l border-black bg-gray-50">عن القنصلية الجزائرية بـ (Consulat d'Algérie à) :</td>
+                <td className="p-2 font-bold border-l border-black bg-gray-50">عن القنصلية الجزائرية بـ (Consulat d&apos;Algérie à) :</td>
                 <td className="p-2">{client.visaConsulate || "—"}</td>
               </tr>
               <tr className="border-b border-black">
-                <td className="p-2 font-bold border-l border-black bg-gray-50">صالحة لمدة (Valable jusqu'au) :</td>
+                <td className="p-2 font-bold border-l border-black bg-gray-50">صالحة لمدة (Valable jusqu&apos;au) :</td>
                 <td className="p-2">{client.visaValidityPeriod || "—"}</td>
               </tr>
 

@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect, useState, useCallback } from "react";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
@@ -13,12 +14,20 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TablePagination from "@mui/material/TablePagination";
 import Alert from "@mui/material/Alert";
-import { useT } from "@/hooks/useLocale";
-import type { Client, Paginated } from "@/types";
-import { apiFetch } from "@/lib/api";
+import Chip from "@mui/material/Chip";
+import Stack from "@mui/material/Stack";
 import Link from "next/link";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import PublicIcon from "@mui/icons-material/Public";
+import PrintIcon from "@mui/icons-material/Print";
+
+import { useT } from "@/hooks/useLocale";
+import type { Client, Stay, Paginated } from "@/types";
+import { apiFetch } from "@/lib/api";
+import AddForeignClientModal from "@/components/organisms/AddForeignClientModal";
+import ForeignTravelerCardReceipt from "@/components/organisms/ForeignTravelerCardReceipt";
+import TravelerCardReceipt from "@/components/organisms/TravelerCardReceipt";
 
 export default function ClientsPage() {
   const { t, tEnum, formatDate, isRtl } = useT();
@@ -29,6 +38,10 @@ export default function ClientsPage() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Modal State
+  const [foreignModalOpen, setForeignModalOpen] = useState(false);
+  const [printReceiptData, setPrintReceiptData] = useState<{ client: Client; stay?: Partial<Stay>; roomNumber?: string } | null>(null);
 
   const fetchClients = useCallback(async () => {
     setLoading(true);
@@ -63,6 +76,11 @@ export default function ClientsPage() {
     setPage(0);
   };
 
+  const handleForeignSuccess = (client: Client, stay: Partial<Stay>, roomNumber: string) => {
+    fetchClients();
+    setPrintReceiptData({ client, stay, roomNumber });
+  };
+
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 4, flexWrap: "wrap", gap: 2 }}>
@@ -74,9 +92,27 @@ export default function ClientsPage() {
             {t("clientsSubtitle")}
           </Typography>
         </Box>
-        <Button variant="contained" startIcon={<PersonAddIcon />} component={Link} href="/register">
-          {t("newRegistration")}
-        </Button>
+
+        <Stack direction="row" spacing={2} flexWrap="wrap">
+          <Button
+            variant="contained"
+            color="secondary"
+            startIcon={<PublicIcon />}
+            onClick={() => setForeignModalOpen(true)}
+            sx={{ borderRadius: 2 }}
+          >
+            {t("addForeignClient") || "إضافة نزيل أجنبي"}
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<PersonAddIcon />}
+            component={Link}
+            href="/register"
+            sx={{ borderRadius: 2 }}
+          >
+            {t("newRegistration")}
+          </Button>
+        </Stack>
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
@@ -131,6 +167,9 @@ export default function ClientsPage() {
                         <Typography variant="body2" fontWeight={600} color="text.primary">
                           {c.firstName} {c.lastName}
                         </Typography>
+                        {c.isForeign && (
+                          <Chip label={t("foreignBadge") || "أجنبي"} size="small" color="secondary" variant="outlined" />
+                        )}
                       </Box>
                     </TableCell>
                     <TableCell>
@@ -147,9 +186,19 @@ export default function ClientsPage() {
                       </Typography>
                     </TableCell>
                     <TableCell sx={{ textAlign: isRtl ? "left" : "right" }}>
-                      <Button size="small" component={Link} href={`/admin/clients/${c._id}`} startIcon={<VisibilityIcon />}>
-                        {t("view")}
-                      </Button>
+                      <Stack direction="row" spacing={1} justifyContent={isRtl ? "flex-start" : "flex-end"}>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<PrintIcon />}
+                          onClick={() => setPrintReceiptData({ client: c })}
+                        >
+                          {t("printTravelerCard") || "بطاقة النزيل"}
+                        </Button>
+                        <Button size="small" component={Link} href={`/admin/clients/${c._id}`} startIcon={<VisibilityIcon />}>
+                          {t("view")}
+                        </Button>
+                      </Stack>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -166,6 +215,32 @@ export default function ClientsPage() {
             labelDisplayedRows={({ from, to, count }) => t("mui.tablePagination.displayedRows", { from, to, count })}
           />
         </>
+      )}
+
+      {/* ADD FOREIGN CLIENT MODAL */}
+      <AddForeignClientModal
+        open={foreignModalOpen}
+        onClose={() => setForeignModalOpen(false)}
+        onSuccess={handleForeignSuccess}
+      />
+
+      {/* DYNAMIC RECEIPT PRINTING MODAL SWITCHER */}
+      {printReceiptData && (
+        printReceiptData.client.isForeign ? (
+          <ForeignTravelerCardReceipt
+            client={printReceiptData.client}
+            stay={printReceiptData.stay}
+            roomNumber={printReceiptData.roomNumber}
+            onClose={() => setPrintReceiptData(null)}
+          />
+        ) : (
+          <TravelerCardReceipt
+            client={printReceiptData.client}
+            stay={printReceiptData.stay}
+            roomNumber={printReceiptData.roomNumber}
+            onClose={() => setPrintReceiptData(null)}
+          />
+        )
       )}
     </Container>
   );

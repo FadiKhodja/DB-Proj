@@ -30,6 +30,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import CancelIcon from "@mui/icons-material/Cancel";
 import PrintIcon from "@mui/icons-material/Print";
 import TravelerCardReceipt from "@/components/organisms/TravelerCardReceipt";
+import ForeignTravelerCardReceipt from "@/components/organisms/ForeignTravelerCardReceipt";
 
 const stayStatuses = ["RESERVED", "ACTIVE", "COMPLETED", "CANCELLED"] as const;
 const actionLabels: Record<string, string> = {
@@ -431,12 +432,21 @@ export default function StaysPage() {
       </Dialog>
 
       {printStayData && (
-        <TravelerCardReceipt
-          client={printStayData.client}
-          stay={printStayData.stay}
-          roomNumber={printStayData.roomNumber}
-          onClose={() => setPrintStayData(null)}
-        />
+        printStayData.client.isForeign ? (
+          <ForeignTravelerCardReceipt
+            client={printStayData.client}
+            stay={printStayData.stay}
+            roomNumber={printStayData.roomNumber}
+            onClose={() => setPrintStayData(null)}
+          />
+        ) : (
+          <TravelerCardReceipt
+            client={printStayData.client}
+            stay={printStayData.stay}
+            roomNumber={printStayData.roomNumber}
+            onClose={() => setPrintStayData(null)}
+          />
+        )
       )}
     </Container>
   );

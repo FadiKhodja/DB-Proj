@@ -33,6 +33,7 @@ import { apiFetch } from "@/lib/api";
 import Link from "next/link";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import TravelerCardReceipt from "@/components/organisms/TravelerCardReceipt";
+import ForeignTravelerCardReceipt from "@/components/organisms/ForeignTravelerCardReceipt";
 
 interface ClientDetailData {
   client: Client;
@@ -353,12 +354,21 @@ export default function ClientDetailPage() {
       </Dialog>
 
       {printCardData && (
-        <TravelerCardReceipt
-          client={printCardData.client}
-          stay={printCardData.stay}
-          roomNumber={printCardData.roomNumber}
-          onClose={() => setPrintCardData(null)}
-        />
+        printCardData.client.isForeign ? (
+          <ForeignTravelerCardReceipt
+            client={printCardData.client}
+            stay={printCardData.stay}
+            roomNumber={printCardData.roomNumber}
+            onClose={() => setPrintCardData(null)}
+          />
+        ) : (
+          <TravelerCardReceipt
+            client={printCardData.client}
+            stay={printCardData.stay}
+            roomNumber={printCardData.roomNumber}
+            onClose={() => setPrintCardData(null)}
+          />
+        )
       )}
     </Container>
   );
