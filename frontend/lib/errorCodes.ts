@@ -19,7 +19,8 @@ export type ErrorCode =
   | "STAY_NOT_FOUND"
   | "INVALID_DATES"
   | "INVALID_STATUS_TRANSITION"
-  | "STAY_IMMUTABLE";
+  | "STAY_IMMUTABLE"
+  | "CLIENT_BLACKLISTED";
 
 export function errorCodeToTranslationKey(code: string): string {
   const map: Record<ErrorCode, string> = {
@@ -36,6 +37,7 @@ export function errorCodeToTranslationKey(code: string): string {
     CLIENT_NOT_FOUND: "errors.clientNotFound",
     DUPLICATE_DOCUMENT: "errors.duplicateDocument",
     CLIENT_HAS_STAYS: "errors.clientNotFound",
+    CLIENT_BLACKLISTED: "errors.clientBlacklisted",
     ROOM_NOT_FOUND: "errors.notFound",
     ROOM_NUMBER_EXISTS: "errors.roomNumberExists",
     ROOM_HAS_HISTORY: "errors.roomHasHistory",
