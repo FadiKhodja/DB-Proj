@@ -1,11 +1,36 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+export function getApiUrl(): string {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (typeof window !== "undefined") {
+    if (envUrl && !(envUrl.includes("localhost") && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")) {
+      return envUrl;
+    }
+    return `${window.location.origin}/api`;
+  }
+  return envUrl ?? "http://localhost:5000/api";
+}
+
+export const API_URL = typeof window !== "undefined"
+  ? (process.env.NEXT_PUBLIC_API_URL && !(process.env.NEXT_PUBLIC_API_URL.includes("localhost") && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
+      ? process.env.NEXT_PUBLIC_API_URL
+      : `${window.location.origin}/api`)
+  : (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api");
 
 type FetchOptions = RequestInit & { params?: Record<string, string | number | boolean | undefined> };
 
 function buildUrl(path: string, params?: FetchOptions["params"]): string {
-  const fullPath = `${API_URL}${path.startsWith("/") ? path : `/${path}`}`;
-  const base = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
-  const url = new URL(fullPath, base);
+  const baseUrl = getApiUrl();
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+
+  let fullUrl: string;
+  if (baseUrl.startsWith("http://") || baseUrl.startsWith("https://")) {
+    fullUrl = `${baseUrl.replace(/\/$/, "")}${cleanPath}`;
+  } else {
+    const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+    const prefix = baseUrl.startsWith("/") ? baseUrl : `/${baseUrl}`;
+    fullUrl = `${origin}${prefix.replace(/\/$/, "")}${cleanPath}`;
+  }
+
+  const url = new URL(fullUrl);
   if (params) {
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
@@ -75,5 +100,3 @@ export class ApiError extends Error {
     }
   }
 }
-
-export { API_URL };

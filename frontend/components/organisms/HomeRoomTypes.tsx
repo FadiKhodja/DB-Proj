@@ -15,8 +15,8 @@ import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
 import Skeleton from "@mui/material/Skeleton";
 import { RoomStatusBadge } from "@/components/atoms/StatusBadge";
-import { API_URL } from "@/lib/api";
-import type { Room } from "@/types";
+import { apiFetch } from "@/lib/api";
+import type { Room, Paginated } from "@/types";
 
 export default function HomeRoomTypes() {
   const { t, tEnum } = useT();
@@ -24,8 +24,7 @@ export default function HomeRoomTypes() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/rooms?limit=100`)
-      .then((r) => r.json())
+    apiFetch<Paginated<Room>>("/rooms?limit=100")
       .then((j) => setRooms(j.data ?? []))
       .catch(() => {})
       .finally(() => setLoading(false));

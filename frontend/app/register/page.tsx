@@ -16,9 +16,9 @@ import AttachFileIcon from "@mui/icons-material/AttachFile";
 import HotelIcon from "@mui/icons-material/Hotel";
 import DeleteIcon from "@mui/icons-material/Delete";
 
-import { API_URL, ApiError } from "@/lib/api";
+import { apiFetch, apiUpload, ApiError } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errorCodes";
-import type { Room, Client, Stay, MaritalStatus } from "@/types";
+import type { Room, Client, Stay, MaritalStatus, Paginated } from "@/types";
 import { useT } from "@/hooks/useLocale";
 import TravelerCardReceipt from "@/components/organisms/TravelerCardReceipt";
 
@@ -82,11 +82,7 @@ export default function RegisterPage() {
 
   const fetchRooms = useCallback(() => {
     setRoomFetchError(false);
-    fetch(`${API_URL}/rooms?limit=100`)
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
+    apiFetch<Paginated<Room>>("/rooms?limit=100")
       .then((j) => {
         const available = (j.data ?? []).filter((r: Room) => r.status === "AVAILABLE");
         setRooms(j.data ?? []);
@@ -163,9 +159,7 @@ export default function RegisterPage() {
         fd.set("familyBookImage", familyBookFile);
       }
 
-      const res = await fetch(`${API_URL}/registration`, { method: "POST", body: fd });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new ApiError(body.message ?? t("registrationFailed"), res.status, body);
+      const body = await apiUpload<{ client: Client; stay: Stay }>("/registration", fd);
 
       const selectedRoom = rooms.find((r) => r._id === form.roomId);
 
