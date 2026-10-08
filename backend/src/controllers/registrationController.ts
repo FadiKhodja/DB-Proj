@@ -35,6 +35,27 @@ export async function register(req: Request, res: Response, next: NextFunction):
     let client = await findClientByDocument(data.documentType, data.documentNumber);
     const isReturning = !!client;
 
+    // Check if client is blacklisted
+    const docFields = buildClientDocumentFields(data.documentType, data.documentNumber);
+    const blacklistedClient = await Client.findOne({
+      isBlacklisted: true,
+      $or: [
+        { documentType: data.documentType, documentNumberNormalized: docFields.documentNumberNormalized },
+        { documentNumberNormalized: docFields.documentNumberNormalized },
+        ...(data.phone ? [{ phone: data.phone.trim() }] : []),
+      ],
+    });
+
+    if (blacklistedClient || client?.isBlacklisted) {
+      const reason = blacklistedClient?.blacklistReason || client?.blacklistReason;
+      res.status(403).json({
+        message: "هذا الزبون محظور من التسجيل. (This client is blacklisted and cannot register)",
+        code: "CLIENT_BLACKLISTED",
+        reason: reason ?? undefined,
+      });
+      return;
+    }
+
     // Document image is required for new clients
     if (!isReturning && !documentFile) {
       res.status(400).json({ message: "ID Document photo is required", code: "DOCUMENT_IMAGE_REQUIRED" });
