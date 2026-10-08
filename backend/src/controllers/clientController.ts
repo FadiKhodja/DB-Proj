@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { Client } from "../models/Client";
 import { Stay } from "../models/Stay";
-import { createClientSchema, updateClientSchema } from "../validators/client";
+import { createClientSchema, updateClientSchema, toggleBlacklistSchema } from "../validators/client";
 import { parsePagination, paginationMeta } from "../utils/pagination";
 import { buildClientDocumentFields } from "../services/clientService";
 import { uploadBufferToCloudinary, deleteFromCloudinary } from "../utils/cloudinaryUpload";
@@ -15,6 +15,7 @@ export async function listClients(req: Request, res: Response, next: NextFunctio
     const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>);
     const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
     const documentType = typeof req.query.documentType === "string" ? req.query.documentType.trim() : "";
+    const isBlacklisted = req.query.isBlacklisted;
 
     const filter: Record<string, unknown> = {};
     if (q) {
@@ -22,6 +23,8 @@ export async function listClients(req: Request, res: Response, next: NextFunctio
       filter.$or = [{ firstName: rx }, { lastName: rx }, { phone: rx }, { documentNumber: rx }, { documentNumberNormalized: rx }];
     }
     if (documentType) filter.documentType = documentType;
+    if (isBlacklisted === "true") filter.isBlacklisted = true;
+    else if (isBlacklisted === "false") filter.isBlacklisted = { $ne: true };
 
     const [items, total] = await Promise.all([
       Client.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
@@ -175,6 +178,26 @@ export async function deleteClient(req: Request, res: Response, next: NextFuncti
     if (client.documentCloudinaryPublicId) await deleteFromCloudinary(client.documentCloudinaryPublicId);
     await client.deleteOne();
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function toggleBlacklist(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const data = toggleBlacklistSchema.parse(req.body);
+    const client = await Client.findById(req.params.id);
+    if (!client) {
+      res.status(404).json({ message: "Client not found", code: "CLIENT_NOT_FOUND" });
+      return;
+    }
+
+    client.isBlacklisted = data.isBlacklisted;
+    client.blacklistReason = data.isBlacklisted ? (data.blacklistReason as string | undefined) : undefined;
+    client.blacklistedAt = data.isBlacklisted ? new Date() : undefined;
+
+    await client.save();
+    res.json(client);
   } catch (err) {
     next(err);
   }

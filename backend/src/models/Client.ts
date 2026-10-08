@@ -26,6 +26,9 @@ export interface IClient extends Document {
   familyBookNumber?: string;
   familyBookImageUrl?: string;
   familyBookCloudinaryPublicId?: string;
+  isBlacklisted?: boolean;
+  blacklistReason?: string;
+  blacklistedAt?: Date;
   isForeign?: boolean;
   foreignAddress?: string;
   entryPointToAlgeria?: string;
@@ -94,6 +97,9 @@ const ClientSchema = new Schema<IClient>(
     familyBookNumber: { type: String, trim: true, maxlength: 150 },
     familyBookImageUrl: { type: String, trim: true },
     familyBookCloudinaryPublicId: { type: String, trim: true },
+    isBlacklisted: { type: Boolean, default: false, index: true },
+    blacklistReason: { type: String, trim: true, maxlength: 500 },
+    blacklistedAt: { type: Date },
     notes: { type: String, trim: true, maxlength: 1000 },
   },
   { timestamps: true }
@@ -103,6 +109,7 @@ const ClientSchema = new Schema<IClient>(
 ClientSchema.index({ documentType: 1, documentNumberNormalized: 1 }, { unique: true });
 ClientSchema.index({ lastName: 1, firstName: 1 });
 ClientSchema.index({ phone: 1 });
+ClientSchema.index({ isBlacklisted: 1 });
 ClientSchema.index({ createdAt: -1 });
 
 export const Client: Model<IClient> = mongoose.models.Client || mongoose.model<IClient>("Client", ClientSchema);

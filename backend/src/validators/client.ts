@@ -44,5 +44,11 @@ export const updateClientSchema = createClientSchema.partial().extend({
   documentNumber: z.string().trim().min(1).max(80).optional(),
 });
 
+export const toggleBlacklistSchema = z.object({
+  isBlacklisted: z.boolean(),
+  blacklistReason: z.string().trim().max(500).optional().nullable(),
+});
+
 export type CreateClientInput = z.infer<typeof createClientSchema>;
 export type UpdateClientInput = z.infer<typeof updateClientSchema>;
+export type ToggleBlacklistInput = z.infer<typeof toggleBlacklistSchema>;
