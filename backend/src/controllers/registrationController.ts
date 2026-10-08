@@ -80,6 +80,22 @@ export async function register(req: Request, res: Response, next: NextFunction):
       if (data.wilaya) client.wilaya = data.wilaya;
       if (data.commune) client.commune = data.commune;
       if (data.familyBookNumber) client.familyBookNumber = data.familyBookNumber;
+      if (data.isForeign !== undefined) client.isForeign = data.isForeign;
+      if (data.foreignAddress) client.foreignAddress = data.foreignAddress;
+      if (data.entryPointToAlgeria) client.entryPointToAlgeria = data.entryPointToAlgeria;
+      if (data.passportIssueDate) client.passportIssueDate = data.passportIssueDate;
+      if (data.passportExpiryDate) client.passportExpiryDate = data.passportExpiryDate;
+      if (data.passportIssueAuthority) client.passportIssueAuthority = data.passportIssueAuthority;
+      if (data.residenceCardNumber) client.residenceCardNumber = data.residenceCardNumber;
+      if (data.residenceCardIssueDate) client.residenceCardIssueDate = data.residenceCardIssueDate;
+      if (data.residenceCardExpiryDate) client.residenceCardExpiryDate = data.residenceCardExpiryDate;
+      if (data.residenceCardAuthority) client.residenceCardAuthority = data.residenceCardAuthority;
+      if (data.visaIssueDate) client.visaIssueDate = data.visaIssueDate;
+      if (data.visaExpiryDate) client.visaExpiryDate = data.visaExpiryDate;
+      if (data.visaConsulate) client.visaConsulate = data.visaConsulate;
+      if (data.visaValidityPeriod) client.visaValidityPeriod = data.visaValidityPeriod;
+      if (data.visitReason) client.visitReason = data.visitReason;
+      if (data.visitPlace) client.visitPlace = data.visitPlace;
       await client.save();
     } else {
       const docFields = buildClientDocumentFields(data.documentType, data.documentNumber);
@@ -95,6 +111,22 @@ export async function register(req: Request, res: Response, next: NextFunction):
         commune: data.commune ?? undefined,
         phone: data.phone ?? undefined,
         address: data.address ?? undefined,
+        isForeign: data.isForeign ?? false,
+        foreignAddress: data.foreignAddress ?? undefined,
+        entryPointToAlgeria: data.entryPointToAlgeria ?? undefined,
+        passportIssueDate: data.passportIssueDate ?? undefined,
+        passportExpiryDate: data.passportExpiryDate ?? undefined,
+        passportIssueAuthority: data.passportIssueAuthority ?? undefined,
+        residenceCardNumber: data.residenceCardNumber ?? undefined,
+        residenceCardIssueDate: data.residenceCardIssueDate ?? undefined,
+        residenceCardExpiryDate: data.residenceCardExpiryDate ?? undefined,
+        residenceCardAuthority: data.residenceCardAuthority ?? undefined,
+        visaIssueDate: data.visaIssueDate ?? undefined,
+        visaExpiryDate: data.visaExpiryDate ?? undefined,
+        visaConsulate: data.visaConsulate ?? undefined,
+        visaValidityPeriod: data.visaValidityPeriod ?? undefined,
+        visitReason: data.visitReason ?? undefined,
+        visitPlace: data.visitPlace ?? undefined,
         ...docFields,
         documentIssueDate: data.documentIssueDate ?? undefined,
         documentIssuePlace: data.documentIssuePlace ?? undefined,

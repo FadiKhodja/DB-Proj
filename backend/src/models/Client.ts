@@ -26,6 +26,22 @@ export interface IClient extends Document {
   familyBookNumber?: string;
   familyBookImageUrl?: string;
   familyBookCloudinaryPublicId?: string;
+  isForeign?: boolean;
+  foreignAddress?: string;
+  entryPointToAlgeria?: string;
+  passportIssueDate?: Date;
+  passportExpiryDate?: Date;
+  passportIssueAuthority?: string;
+  residenceCardNumber?: string;
+  residenceCardIssueDate?: Date;
+  residenceCardExpiryDate?: Date;
+  residenceCardAuthority?: string;
+  visaIssueDate?: Date;
+  visaExpiryDate?: Date;
+  visaConsulate?: string;
+  visaValidityPeriod?: string;
+  visitReason?: string;
+  visitPlace?: string;
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -48,6 +64,22 @@ const ClientSchema = new Schema<IClient>(
     commune: { type: String, trim: true, maxlength: 120 },
     phone: { type: String, trim: true, maxlength: 30 },
     address: { type: String, trim: true, maxlength: 300 },
+    isForeign: { type: Boolean, default: false, index: true },
+    foreignAddress: { type: String, trim: true, maxlength: 300 },
+    entryPointToAlgeria: { type: String, trim: true, maxlength: 150 },
+    passportIssueDate: { type: Date },
+    passportExpiryDate: { type: Date },
+    passportIssueAuthority: { type: String, trim: true, maxlength: 150 },
+    residenceCardNumber: { type: String, trim: true, maxlength: 100 },
+    residenceCardIssueDate: { type: Date },
+    residenceCardExpiryDate: { type: Date },
+    residenceCardAuthority: { type: String, trim: true, maxlength: 150 },
+    visaIssueDate: { type: Date },
+    visaExpiryDate: { type: Date },
+    visaConsulate: { type: String, trim: true, maxlength: 150 },
+    visaValidityPeriod: { type: String, trim: true, maxlength: 100 },
+    visitReason: { type: String, trim: true, maxlength: 200 },
+    visitPlace: { type: String, trim: true, maxlength: 200 },
     documentType: {
       type: String,
       required: true,
