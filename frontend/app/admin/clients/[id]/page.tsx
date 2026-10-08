@@ -10,6 +10,7 @@ import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Chip from "@mui/material/Chip";
+import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -26,6 +27,8 @@ import ImageIcon from "@mui/icons-material/Image";
 import PhotoIcon from "@mui/icons-material/Photo";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PrintIcon from "@mui/icons-material/Print";
+import BlockIcon from "@mui/icons-material/Block";
+import TextField from "@mui/material/TextField";
 import { StayStatusBadge } from "@/components/atoms/StatusBadge";
 import { useT } from "@/hooks/useLocale";
 import type { Client, Stay } from "@/types";
@@ -51,15 +54,44 @@ export default function ClientDetailPage() {
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // Blacklist state
+  const [blacklistDialogOpen, setBlacklistDialogOpen] = useState(false);
+  const [blacklistReason, setBlacklistReason] = useState("");
+  const [togglingBlacklist, setTogglingBlacklist] = useState(false);
+
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [printCardData, setPrintCardData] = useState<{ client: Client; stay?: Stay; roomNumber?: string } | null>(null);
 
   useEffect(() => {
     apiFetch<ClientDetailData>(`/clients/${id}`)
-      .then(setData)
+      .then((res) => {
+        setData(res);
+        if (res.client.blacklistReason) setBlacklistReason(res.client.blacklistReason);
+      })
       .catch(() => setError(t("loadFailed")))
       .finally(() => setLoading(false));
   }, [id, t]);
+
+  const handleToggleBlacklist = async () => {
+    if (!data) return;
+    setTogglingBlacklist(true);
+    try {
+      const updated = await apiFetch<Client>(`/clients/${id}/blacklist`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          isBlacklisted: !data.client.isBlacklisted,
+          blacklistReason,
+        }),
+      });
+      setData({ ...data, client: updated });
+      setBlacklistDialogOpen(false);
+    } catch {
+      setError("فشل تحديث حالة الحظر للنزيل");
+    } finally {
+      setTogglingBlacklist(false);
+    }
+  };
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -98,15 +130,51 @@ export default function ClientDetailPage() {
             </Typography>
           </Box>
         </Box>
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<PrintIcon />}
-          onClick={() => setPrintCardData({ client, stay: latestStay, roomNumber: latestRoomNum })}
-        >
-          {t("printTravelerCard") || "طباعة بطاقة المسافر"}
-        </Button>
+        <Stack direction="row" spacing={2} flexWrap="wrap">
+          <Button
+            variant="contained"
+            color={client.isBlacklisted ? "success" : "error"}
+            startIcon={<BlockIcon />}
+            onClick={() => setBlacklistDialogOpen(true)}
+          >
+            {client.isBlacklisted ? (t("unblockClient") || "إلغاء حظر الزبون") : (t("blockClient") || "حظر الزبون")}
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<PrintIcon />}
+            onClick={() => setPrintCardData({ client, stay: latestStay, roomNumber: latestRoomNum })}
+          >
+            {t("printTravelerCard") || "طباعة بطاقة المسافر"}
+          </Button>
+          <Button
+            variant="outlined"
+            color="error"
+            startIcon={<DeleteIcon />}
+            onClick={() => setDeleteDialogOpen(true)}
+          >
+            {t("delete")}
+          </Button>
+        </Stack>
       </Box>
+
+      {client.isBlacklisted && (
+        <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
+          <Typography variant="subtitle1" fontWeight={700}>
+            {t("clientBlacklistedNotice") || "تنبيه: هذا الزبون مدرج في قائمة الحظر والمقاطعة (محظور من التسجيل)"}
+          </Typography>
+          {client.blacklistReason && (
+            <Typography variant="body2" sx={{ mt: 0.5 }}>
+              <strong>{t("blacklistReason") || "سبب الحظر"}:</strong> {client.blacklistReason}
+            </Typography>
+          )}
+          {client.blacklistedAt && (
+            <Typography variant="caption" sx={{ display: "block", mt: 0.5, opacity: 0.8 }}>
+              تاريخ الحظر: {formatDate(client.blacklistedAt)}
+            </Typography>
+          )}
+        </Alert>
+      )}
 
       <Grid container spacing={3}>
         <Grid item xs={12} lg={7}>
@@ -323,6 +391,46 @@ export default function ClientDetailPage() {
           </Card>
         </Grid>
       </Grid>
+
+      <Dialog open={blacklistDialogOpen} onClose={() => setBlacklistDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          {client.isBlacklisted
+            ? (t("unblockConfirmTitle") || "تأكيد إلغاء حظر الزبون")
+            : (t("blockConfirmTitle") || "تأكيد حظر الزبون")}
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ mb: 2 }}>
+            {client.isBlacklisted
+              ? (t("unblockConfirmMsg") || "هل أنت تأكد من إلغاء حظر هذا الزبون وتمكينه من الحجز مجدداً؟")
+              : (t("blockConfirmMsg") || "هل أنت تأكد من وضع هذا الزبون في قائمة الحظر؟ لن يتمكن من الحجز أو التسجيل في المرقد.")}
+          </Typography>
+          {!client.isBlacklisted && (
+            <TextField
+              fullWidth
+              multiline
+              rows={2}
+              label={t("blacklistReason") || "سبب الحظر (اختياري)"}
+              placeholder={t("blacklistReasonPlaceholder") || "اكتب سبب حظر هذا الزبون..."}
+              value={blacklistReason}
+              onChange={(e) => setBlacklistReason(e.target.value)}
+              sx={{ mt: 1 }}
+            />
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setBlacklistDialogOpen(false)} disabled={togglingBlacklist}>
+            {t("cancel")}
+          </Button>
+          <Button
+            onClick={handleToggleBlacklist}
+            color={client.isBlacklisted ? "success" : "error"}
+            variant="contained"
+            disabled={togglingBlacklist}
+          >
+            {togglingBlacklist ? "..." : t("confirm") || "تأكيد"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>{t("deleteClient")}</DialogTitle>

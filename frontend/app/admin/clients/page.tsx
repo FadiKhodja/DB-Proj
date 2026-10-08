@@ -16,11 +16,18 @@ import TablePagination from "@mui/material/TablePagination";
 import Alert from "@mui/material/Alert";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
+import MenuItem from "@mui/material/MenuItem";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
 import Link from "next/link";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import PublicIcon from "@mui/icons-material/Public";
 import PrintIcon from "@mui/icons-material/Print";
+import BlockIcon from "@mui/icons-material/Block";
 
 import { useT } from "@/hooks/useLocale";
 import type { Client, Stay, Paginated } from "@/types";
@@ -36,8 +43,14 @@ export default function ClientsPage() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [search, setSearch] = useState("");
+  const [blacklistFilter, setBlacklistFilter] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Blacklist Modal State
+  const [blacklistModalClient, setBlacklistModalClient] = useState<Client | null>(null);
+  const [blacklistReasonInput, setBlacklistReasonInput] = useState("");
+  const [togglingBlacklist, setTogglingBlacklist] = useState(false);
 
   // Modal State
   const [foreignModalOpen, setForeignModalOpen] = useState(false);
@@ -51,6 +64,7 @@ export default function ClientsPage() {
       params.set("page", String(page + 1));
       params.set("limit", String(rowsPerPage));
       if (search.trim()) params.set("q", search.trim());
+      if (blacklistFilter) params.set("isBlacklisted", blacklistFilter);
       const res = await apiFetch<Paginated<Client>>(`/clients?${params.toString()}`);
       setClients(res.data);
       setTotal(res.meta.total);
@@ -59,7 +73,28 @@ export default function ClientsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, rowsPerPage, search, t]);
+  }, [page, rowsPerPage, search, blacklistFilter, t]);
+
+  const handleToggleBlacklist = async () => {
+    if (!blacklistModalClient) return;
+    setTogglingBlacklist(true);
+    try {
+      await apiFetch(`/clients/${blacklistModalClient._id}/blacklist`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          isBlacklisted: !blacklistModalClient.isBlacklisted,
+          blacklistReason: blacklistReasonInput,
+        }),
+      });
+      setBlacklistModalClient(null);
+      setBlacklistReasonInput("");
+      fetchClients();
+    } catch {
+      setError("فشل تحديث حالة الحظر للنزيل");
+    } finally {
+      setTogglingBlacklist(false);
+    }
+  };
 
   useEffect(() => {
     fetchClients();
@@ -117,7 +152,7 @@ export default function ClientsPage() {
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ mb: 3, display: "flex", gap: 2, flexWrap: "wrap", alignItems: "center" }}>
         <TextField
           placeholder={t("searchPlaceholder")}
           value={search}
@@ -132,6 +167,22 @@ export default function ClientsPage() {
             ),
           }}
         />
+
+        <TextField
+          select
+          size="small"
+          label={t("blacklist") || "قائمة الحظر / الحالة"}
+          value={blacklistFilter}
+          onChange={(e) => {
+            setBlacklistFilter(e.target.value);
+            setPage(0);
+          }}
+          sx={{ minWidth: 200 }}
+        >
+          <MenuItem value="">{t("filterAll") || "جميع النزلاء (الكل)"}</MenuItem>
+          <MenuItem value="false">{t("filterActive") || "النشطين (غير محظورين)"}</MenuItem>
+          <MenuItem value="true">{t("filterBlacklisted") || "المحظورين (قائمة الحظر)"}</MenuItem>
+        </TextField>
       </Box>
 
       {loading ? (
@@ -161,12 +212,15 @@ export default function ClientsPage() {
               </TableHead>
               <TableBody>
                 {clients.map((c) => (
-                  <TableRow key={c._id} hover>
+                  <TableRow key={c._id} hover sx={c.isBlacklisted ? { backgroundColor: "rgba(211, 47, 47, 0.04)" } : undefined}>
                     <TableCell>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
                         <Typography variant="body2" fontWeight={600} color="text.primary">
                           {c.firstName} {c.lastName}
                         </Typography>
+                        {c.isBlacklisted && (
+                          <Chip label={t("blocked") || "محظور"} size="small" color="error" variant="filled" sx={{ fontWeight: 700 }} />
+                        )}
                         {c.isForeign && (
                           <Chip label={t("foreignBadge") || "أجنبي"} size="small" color="secondary" variant="outlined" />
                         )}
@@ -189,6 +243,18 @@ export default function ClientsPage() {
                     </TableCell>
                     <TableCell sx={{ textAlign: isRtl ? "left" : "right" }}>
                       <Stack direction="row" spacing={1} justifyContent={isRtl ? "flex-start" : "flex-end"}>
+                        <Button
+                          size="small"
+                          color={c.isBlacklisted ? "success" : "error"}
+                          variant="outlined"
+                          startIcon={<BlockIcon />}
+                          onClick={() => {
+                            setBlacklistModalClient(c);
+                            setBlacklistReasonInput(c.blacklistReason || "");
+                          }}
+                        >
+                          {c.isBlacklisted ? (t("unblockClient") || "إلغاء الحظر") : (t("blockClient") || "حظر")}
+                        </Button>
                         <Button
                           size="small"
                           variant="outlined"
@@ -218,6 +284,47 @@ export default function ClientsPage() {
           />
         </>
       )}
+
+      {/* BLOCK / UNBLOCK CONFIRMATION DIALOG */}
+      <Dialog open={!!blacklistModalClient} onClose={() => setBlacklistModalClient(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          {blacklistModalClient?.isBlacklisted
+            ? (t("unblockConfirmTitle") || "تأكيد إلغاء حظر الزبون")
+            : (t("blockConfirmTitle") || "تأكيد حظر الزبون")}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ mb: 2 }}>
+            {blacklistModalClient?.isBlacklisted
+              ? (t("unblockConfirmMsg") || "هل أنت تأكد من إلغاء حظر هذا الزبون وتمكينه من الحجز مجدداً؟")
+              : (t("blockConfirmMsg") || "هل أنت تأكد من وضع هذا الزبون في قائمة الحظر؟ لن يتمكن من الحجز أو التسجيل في المرقد.")}
+          </DialogContentText>
+          {!blacklistModalClient?.isBlacklisted && (
+            <TextField
+              fullWidth
+              multiline
+              rows={2}
+              label={t("blacklistReason") || "سبب الحظر (اختياري)"}
+              placeholder={t("blacklistReasonPlaceholder") || "اكتب سبب حظر هذا الزبون..."}
+              value={blacklistReasonInput}
+              onChange={(e) => setBlacklistReasonInput(e.target.value)}
+              sx={{ mt: 1 }}
+            />
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setBlacklistModalClient(null)} disabled={togglingBlacklist}>
+            {t("mui.confirmDialog.cancel")}
+          </Button>
+          <Button
+            onClick={handleToggleBlacklist}
+            color={blacklistModalClient?.isBlacklisted ? "success" : "error"}
+            variant="contained"
+            disabled={togglingBlacklist}
+          >
+            {togglingBlacklist ? t("mui.confirmDialog.pleaseWait") : t("mui.confirmDialog.confirm")}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* ADD FOREIGN CLIENT MODAL */}
       <AddForeignClientModal

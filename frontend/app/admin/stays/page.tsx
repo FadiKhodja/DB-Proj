@@ -19,6 +19,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import Alert from "@mui/material/Alert";
+import Chip from "@mui/material/Chip";
 import { StayStatusBadge } from "@/components/atoms/StatusBadge";
 import { useT } from "@/hooks/useLocale";
 import type { Client, Room, Stay, Paginated } from "@/types";
@@ -249,9 +250,14 @@ export default function StaysPage() {
                 {stays.map((s) => (
                   <TableRow key={s._id} hover>
                     <TableCell>
-                      <Typography variant="body2" fontWeight={600} color="text.primary">
-                        {typeof s.clientId === "object" ? `${s.clientId.firstName} ${s.clientId.lastName}` : t("unknown")}
-                      </Typography>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Typography variant="body2" fontWeight={600} color="text.primary">
+                          {typeof s.clientId === "object" ? `${s.clientId.firstName} ${s.clientId.lastName}` : t("unknown")}
+                        </Typography>
+                        {typeof s.clientId === "object" && s.clientId.isBlacklisted && (
+                          <Chip label={t("blocked") || "محظور"} size="small" color="error" />
+                        )}
+                      </Box>
                     </TableCell>
                     <TableCell>
                       <Typography variant="body2" color="text.primary">
