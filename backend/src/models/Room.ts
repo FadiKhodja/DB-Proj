@@ -38,7 +38,6 @@ const RoomSchema = new Schema<IRoom>(
 );
 
 RoomSchema.index({ roomNumber: 1 }, { unique: true });
-RoomSchema.index({ status: 1 });
 RoomSchema.index({ type: 1 });
 
 export const Room: Model<IRoom> = mongoose.models.Room || mongoose.model<IRoom>("Room", RoomSchema);

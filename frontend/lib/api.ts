@@ -1,16 +1,12 @@
 export function getApiUrl(): string {
-  const envUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (typeof window !== "undefined") {
-    if (envUrl && !(envUrl.includes("localhost") && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")) {
-      return envUrl;
-    }
-    return `${window.location.origin}/api`;
+  if (process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL !== "http://localhost:5000/api") {
+    return process.env.NEXT_PUBLIC_API_URL;
   }
-  return envUrl ?? "http://localhost:5000/api";
+  return "/api";
 }
 
 export const API_URL = typeof window !== "undefined"
-  ? (process.env.NEXT_PUBLIC_API_URL && !(process.env.NEXT_PUBLIC_API_URL.includes("localhost") && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
+  ? (process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL !== "http://localhost:5000/api"
       ? process.env.NEXT_PUBLIC_API_URL
       : `${window.location.origin}/api`)
   : (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api");
