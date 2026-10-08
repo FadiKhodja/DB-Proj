@@ -1,7 +1,5 @@
 {
   "framework": "nextjs",
-  "buildCommand": "if [ -d \"frontend\" ]; then cd frontend; fi && npm run build",
-  "outputDirectory": "frontend/.next",
   "rewrites": [
     {
       "source": "/api/:path*",
