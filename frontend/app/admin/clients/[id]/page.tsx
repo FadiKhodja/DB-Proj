@@ -132,7 +132,7 @@ export default function ClientDetailPage() {
                     {t("documentNumberLabel")}
                   </Typography>
                   <Typography variant="body1" color="text.primary" fontWeight={500}>
-                    {client.documentNumber}
+                    <bdi dir="ltr" className="font-mono">{client.documentNumber}</bdi>
                   </Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
@@ -140,7 +140,7 @@ export default function ClientDetailPage() {
                     {t("phoneLabel")}
                   </Typography>
                   <Typography variant="body1" color="text.primary">
-                    {client.phone ?? t("notProvided")}
+                    {client.phone ? <bdi dir="ltr" className="font-mono">{client.phone}</bdi> : t("notProvided")}
                   </Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>

@@ -175,10 +175,12 @@ export default function ClientsPage() {
                     <TableCell>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                         <span>{tEnum.documentType(c.documentType)}</span>
-                        <Typography variant="body2" color="text.secondary">{c.documentNumber}</Typography>
+                        <Typography variant="body2" color="text.secondary" component="span">
+                          <bdi dir="ltr" className="font-mono">{c.documentNumber}</bdi>
+                        </Typography>
                       </Box>
                     </TableCell>
-                    <TableCell>{c.phone ?? t("notProvided")}</TableCell>
+                    <TableCell>{c.phone ? <bdi dir="ltr" className="font-mono">{c.phone}</bdi> : t("notProvided")}</TableCell>
                     <TableCell>{c.staysCount ?? 0}</TableCell>
                     <TableCell>
                       <Typography variant="body2" color="text.primary">

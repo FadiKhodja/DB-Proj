@@ -103,8 +103,11 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
                   </h1>
                   <p className="text-sm font-semibold text-gray-800">لصاحبه / بن حليمة</p>
                   <p className="text-xs text-gray-700">حي العرقوب شارع العقيد الحواس المسيلة</p>
-                  <p className="text-xs text-gray-700 dir-ltr font-mono">
-                    الثابت: 039 96 34 82 / النقال: 0557 74 02 13
+                  <p className="text-xs text-gray-700 font-mono">
+                    <span>الثابت: </span>
+                    <bdi dir="ltr" className="font-mono">039 96 34 82</bdi>
+                    <span> / النقال: </span>
+                    <bdi dir="ltr" className="font-mono">0557 74 02 13</bdi>
                   </p>
                 </div>
               </div>
