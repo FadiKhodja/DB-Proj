@@ -202,3 +202,32 @@ export async function toggleBlacklist(req: Request, res: Response, next: NextFun
     next(err);
   }
 }
+
+export async function exportClientCardDocx(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { generateClientCardDocx } = require("../services/docxService");
+    const client = await Client.findById(req.params.id).lean();
+    if (!client) {
+      res.status(404).json({ message: "Client not found", code: "CLIENT_NOT_FOUND" });
+      return;
+    }
+    const latestStay = await Stay.findOne({ clientId: client._id }).populate("roomId").sort({ checkIn: -1 }).lean();
+    let roomNumber = "105";
+    if (latestStay && latestStay.roomId && typeof latestStay.roomId === "object" && "roomNumber" in latestStay.roomId) {
+      roomNumber = (latestStay.roomId as { roomNumber: string }).roomNumber;
+    }
+
+    const docxBuffer = generateClientCardDocx({
+      client,
+      stay: latestStay || undefined,
+      roomNumber,
+    });
+
+    const filename = `bitaqa_${client.documentNumber || "card"}.docx`;
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.send(docxBuffer);
+  } catch (err) {
+    next(err);
+  }
+}

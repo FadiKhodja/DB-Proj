@@ -16,6 +16,7 @@ const multiUpload = upload.fields([
 router.get("/", ctrl.listClients);
 router.post("/", multiUpload, ctrl.createClient);
 router.get("/:id", ctrl.getClient);
+router.get("/:id/export-docx", ctrl.exportClientCardDocx);
 router.patch("/:id/blacklist", ctrl.toggleBlacklist);
 router.patch("/:id", multiUpload, ctrl.updateClient);
 router.delete("/:id", ctrl.deleteClient);
