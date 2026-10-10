@@ -76,6 +76,12 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
       })
     : "03/10/2026";
 
+  const todayPrintDate = new Date().toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+
   return (
     <div className="bg-slate-900/80 backdrop-blur-md fixed inset-0 z-50 overflow-y-auto p-4 flex items-center justify-center">
       {/* Container Modal */}
@@ -382,18 +388,22 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                   Date d&apos;entrée en Algérie
                 </div>
 
-                {/* L12 194.4pt (box relative y=86.9pt): …………………… */}
+                {/* L12 194.4pt (box relative y=86.9pt): …………………… with Layer 2 Entry Date */}
                 <div style={{ position: "absolute", top: "86.9pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
                   ………………………………
+                  {/* Layer 2 Value: Entry Date (checkInDate) 14pt bold */}
+                  <span style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", fontWeight: "bold", fontSize: "14pt", background: "white", padding: "0 4pt" }}>
+                    <bdi dir="ltr">{checkInDate}</bdi>
+                  </span>
                 </div>
               </div>
 
-              {/* L14 226.6pt: M'sila le : ……………………… with Layer 2 Entry Date "03/10/2026" (14pt bold) */}
+              {/* L14 226.6pt: M'sila le : ……………………… with Layer 2 Print Date */}
               <div style={{ position: "absolute", top: "226.6pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
                 M&apos;sila le : ………………………
-                {/* Layer 2 Value: Entry Date "03/10/2026" 14pt bold on L14 line */}
+                {/* Layer 2 Value: Print Date (todayPrintDate) 14pt bold on L14 line */}
                 <span style={{ position: "absolute", left: "119.0pt", transform: "translateX(-50%)", fontWeight: "bold", fontSize: "14pt", background: "white", padding: "0 4pt" }}>
-                  <bdi dir="ltr">{checkInDate}</bdi>
+                  <bdi dir="ltr">{todayPrintDate}</bdi>
                 </span>
               </div>
 
