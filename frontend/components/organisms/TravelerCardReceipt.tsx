@@ -442,10 +442,14 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
         }
 
         @media print {
-          html, body {
+          html,
+          body {
             background: #fff !important;
             margin: 0 !important;
             padding: 0 !important;
+            width: 232.56pt !important;
+            height: auto !important;
+            overflow: visible !important;
           }
           body * {
             visibility: hidden !important;
@@ -455,28 +459,35 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
             visibility: visible !important;
           }
           #printable-traveler-card {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
+            display: block !important;
+            left: auto !important;
+            top: auto !important;
             width: 232.56pt !important;
             margin: 0 !important;
             padding: 0 !important;
             background: white !important;
             box-shadow: none !important;
             border: none !important;
+            overflow: visible !important;
           }
           .printable-card-page {
+            display: block !important;
             width: 232.56pt !important;
             height: 317.52pt !important;
             position: relative !important;
             overflow: hidden !important;
+            page-break-before: auto !important;
             page-break-after: always !important;
             break-after: page !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
             box-shadow: none !important;
             border: none !important;
             border-radius: 0 !important;
           }
-          .printable-card-page:last-child {
+          .printable-card-page:last-child,
+          .printable-card-page:last-of-type {
             page-break-after: avoid !important;
             break-after: avoid !important;
           }
@@ -494,4 +505,5 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
 };
 
 export default TravelerCardReceipt;
+
 
