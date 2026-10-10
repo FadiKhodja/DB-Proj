@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Carte voyageur</title>
+<style>
+@page{size:232.56pt 317.52pt;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+.page{position:relative;width:232.56pt;height:317.52pt;overflow:hidden;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.page>img{position:absolute;left:0;top:0;width:232.56pt;height:317.52pt;display:block}
+.page>svg{position:absolute;left:0;top:0;width:232.56pt;height:317.52pt;display:block}
+svg text{white-space:pre;fill:#000}
+.cal{font-family:Calibri,Carlito,Arial,"Liberation Sans",sans-serif;font-weight:700}
+.ari{font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-weight:700}
+.tnr{font-family:"Times New Roman","Liberation Serif",Tinos,serif}
+.bask{font-family:"Baskerville Old Face","Libre Baskerville",Baskerville,serif;font-weight:400}
+.rtl{direction:rtl;unicode-bidi:embed}
+@media screen{body{background:#888}.page{background:#fff;margin:10px auto}}
+</style></head><body>
+<div class="page" id="p1"><img src="assets/card-front.png" alt="">
+<svg viewBox="0 0 232.56 317.52" id="s1"></svg></div>
+<div class="page" id="p2"><img src="assets/card-back.png" alt="">
+<svg viewBox="0 0 232.56 317.52" id="s2"></svg></div>
+<script>
+/* cx = horizontal CENTER of the text (pt from page left), y = BASELINE (pt from page top). Measured from card-filled-sample.pdf */
+const FIELDS=[
+ {id:'room',      p:1, cx:29.61,  y:63.89,  cls:'bask',            size:12, stroke:0.343, ls:0.096},
+ {id:'surname',   p:1, cx:122.90, y:91.03,  cls:'cal rtl',         size:11.04},
+ {id:'firstname', p:1, cx:122.82, y:112.18, cls:'ari rtl',         size:12,    latin:'cal'},
+ {id:'birthdate', p:1, cx:122.93, y:137.86, cls:'cal',             size:13.92,  hy:'ari'},
+ {id:'birthwil',  p:1, cx:122.85, y:161.88, cls:'ari rtl',         size:12},
+ {id:'profession',p:1, cx:122.91, y:184.70, cls:'ari rtl',         size:12},
+ {id:'domicile',  p:1, cx:122.80, y:207.53, cls:'ari rtl',         size:12},
+ {id:'reswil',    p:1, cx:122.94, y:230.57, cls:'ari rtl',         size:12},
+ {id:'nation',    p:1, cx:162.89, y:274.78, cls:'ari rtl',         size:18.024},
+ {id:'idtype',    p:2, cx:119.31, y:98.71,  cls:'ari rtl',         size:13.92},
+ {id:'idnumber',  p:2, cx:118.80, y:146.28, cls:'tnr',  bold:1,    size:12.96},
+ {id:'issuedate', p:2, cx:122.26, y:163.56, cls:'tnr',  bold:1,    size:13.92},
+ {id:'issuedby',  p:2, cx:118.87, y:179.90, cls:'tnr rtl', bold:1, size:12.96},
+ {id:'mdate',     p:2, cx:115.17, y:245.47, cls:'tnr',  bold:1,    size:13.92}
+];
+const NS='http://www.w3.org/2000/svg';
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function render(d){
+  document.getElementById('s1').innerHTML='';document.getElementById('s2').innerHTML='';
+  for(const f of FIELDS){
+    const v=d[f.id]; if(v==null||v==='')continue;
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',f.cx);t.setAttribute('y',f.y);t.setAttribute('text-anchor','middle');
+    t.setAttribute('class',f.cls);t.setAttribute('font-size',f.size);
+    if(f.bold)t.style.fontWeight='700';
+    if(f.ls)t.setAttribute('letter-spacing',f.ls);
+    if(f.stroke){t.setAttribute('stroke','#000');t.setAttribute('stroke-width',f.stroke);} /* Word faux-bold (text render mode 2) */
+    let html;
+    if(f.id==='firstname'){ // Arabic part Arial bold, Latin part Calibri bold
+      html=String(v).split(/([A-Za-z][A-Za-z '.-]*)/).map(s=>/^[A-Za-z]/.test(s)?`<tspan class="${f.latin}">${esc(s)}</tspan>`:esc(s)).join('');
+    }else if(f.id==='birthdate'){ // digits Calibri, hyphens Arial
+      html=String(v).split(/(-)/).map(s=>s==='-'?`<tspan class="${f.hy}">-</tspan>`:esc(s)).join('');
+    }else html=esc(v);
+    t.innerHTML=html;
+    document.getElementById('s'+f.p).appendChild(t);
+  }
+}
+/* ---- sample client = the one in card-filled-sample.pdf ---- */
+const SAMPLE={
+ room:'105',
+ surname:'خلافية KHELAFI',          /* Arabic + LATIN, 2 spaces in the sample */
+ firstname:'يوسف  YOUSSOUF',
+ birthdate:'1983-10-12',             /* printed left-to-right as YYYY-MM-DD, like the Word card */
+ birthwil:'الشلف', profession:'لاشيء', domicile:'بلدية أولاد فارس', reswil:'ولاية الشلف',
+ nation:'جزائرية',
+ idtype:'بطاقة التعريف الوطنية', idnumber:'1568840', issuedate:'26/08/2024',      /* NO colon: the ": " in the Word file is white/invisible */
+ issuedby:'الشلف            أولاد فارس',   /* 12 spaces between wilaya and commune */
+ mdate:'03/10/2026'
+};
+render(window.CARD_DATA||SAMPLE);
+</script></body></html>
