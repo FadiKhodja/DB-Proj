@@ -72,7 +72,7 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
             <span className="text-2xl">🖨️</span>
             <div>
               <h3 className="font-bold text-lg text-white">بطاقة المسافرين — Physical Unit Card (82mm x 112mm)</h3>
-              <p className="text-xs text-slate-400">1:1 Exact Reference Copy matching card.docx & card-reference.pdf</p>
+              <p className="text-xs text-slate-400">1:1 Exact Reference Match with Physical Coordinates</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -185,67 +185,56 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                   padding: "4pt 6pt",
                 }}
               >
-                {/* Labels and Values Rows */}
-                <div className="space-y-1.5" style={{ fontSize: "12pt", fontWeight: "bold" }}>
-                  {/* Row 1: Surname */}
-                  <div className="flex justify-between items-center" style={{ top: "8pt" }}>
-                    <span style={{ fontSize: "12pt" }}>اللقب :</span>
-                    <span className="font-bold text-center flex-1 mx-1 text-ellipsis overflow-hidden whitespace-nowrap">
-                      {fullSurname}
-                    </span>
-                    <span dir="ltr" style={{ fontSize: "12pt" }}>: Nom</span>
-                  </div>
+                {/* Row 1: Surname */}
+                <div style={{ position: "absolute", top: "8pt", left: "6pt", right: "6pt", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold" }}>اللقب :</span>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold", textAlign: "center", flex: 1 }}>{fullSurname}</span>
+                  <span dir="ltr" style={{ fontSize: "12pt", fontWeight: "bold" }}>: Nom</span>
+                </div>
 
-                  {/* Row 2: First Name */}
-                  <div className="flex justify-between items-center">
-                    <span style={{ fontSize: "12pt" }}>الاسم :</span>
-                    <span className="font-bold text-center flex-1 mx-1 text-ellipsis overflow-hidden whitespace-nowrap">
-                      {fullFirstName}
-                    </span>
-                    <span dir="ltr" style={{ fontSize: "12pt" }}>: Prénom</span>
-                  </div>
+                {/* Row 2: First Name */}
+                <div style={{ position: "absolute", top: "32pt", left: "6pt", right: "6pt", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold" }}>الاسم :</span>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold", textAlign: "center", flex: 1 }}>{fullFirstName}</span>
+                  <span dir="ltr" style={{ fontSize: "12pt", fontWeight: "bold" }}>: Prénom</span>
+                </div>
 
-                  {/* Row 3: Birth Date */}
-                  <div className="flex justify-between items-center">
-                    <span style={{ fontSize: "12pt" }}>تاريخ الميلاد :</span>
-                    <span className="font-bold text-center flex-1 mx-1">
-                      <bdi dir="ltr">{birthDate}</bdi>
-                    </span>
-                    <span dir="ltr" style={{ fontSize: "12pt" }}>: Né le</span>
-                  </div>
+                {/* Row 3: Birth Date */}
+                <div style={{ position: "absolute", top: "56pt", left: "6pt", right: "6pt", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold" }}>تاريخ الميلاد :</span>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold", textAlign: "center", flex: 1 }}><bdi dir="ltr">{birthDate}</bdi></span>
+                  <span dir="ltr" style={{ fontSize: "12pt", fontWeight: "bold" }}>: Né le</span>
+                </div>
 
-                  {/* Row 4: Birth Wilaya */}
-                  <div className="flex justify-between items-center">
-                    <span style={{ fontSize: "12pt" }}>ولاية :</span>
-                    <span className="font-bold text-center flex-1 mx-1">{birthWilaya}</span>
-                    <span dir="ltr" style={{ fontSize: "12pt" }}>: Wilaya</span>
-                  </div>
+                {/* Row 4: Birth Wilaya */}
+                <div style={{ position: "absolute", top: "80pt", left: "6pt", right: "6pt", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold" }}>ولاية :</span>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold", textAlign: "center", flex: 1 }}>{birthWilaya}</span>
+                  <span dir="ltr" style={{ fontSize: "12pt", fontWeight: "bold" }}>: Wilaya</span>
+                </div>
 
-                  {/* Row 5: Profession */}
-                  <div className="flex justify-between items-center">
-                    <span style={{ fontSize: "12pt" }}>المهنة :</span>
-                    <span className="font-bold text-center flex-1 mx-1">{profession}</span>
-                    <span dir="ltr" style={{ fontSize: "12pt" }}>: Profession</span>
-                  </div>
+                {/* Row 5: Profession */}
+                <div style={{ position: "absolute", top: "104pt", left: "6pt", right: "6pt", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold" }}>المهنة :</span>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold", textAlign: "center", flex: 1 }}>{profession}</span>
+                  <span dir="ltr" style={{ fontSize: "12pt", fontWeight: "bold" }}>: Profession</span>
+                </div>
 
-                  {/* Row 6: Domicile */}
-                  <div className="flex justify-between items-center">
-                    <span style={{ fontSize: "12pt" }}>مقر السكن :</span>
-                    <span className="font-bold text-center flex-1 mx-1" style={{ fontSize: "13pt" }}>
-                      {domicile}
-                    </span>
-                    <span dir="ltr" style={{ fontSize: "12pt" }}>: Domicile</span>
-                  </div>
+                {/* Row 6: Domicile */}
+                <div style={{ position: "absolute", top: "128pt", left: "6pt", right: "6pt", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold" }}>مقر السكن :</span>
+                  <span style={{ fontSize: "13pt", fontWeight: "bold", textAlign: "center", flex: 1 }}>{domicile}</span>
+                  <span dir="ltr" style={{ fontSize: "12pt", fontWeight: "bold" }}>: Domicile</span>
+                </div>
 
-                  {/* Row 7: Residence Wilaya */}
-                  <div className="text-center" style={{ marginTop: "2pt" }}>
-                    <span className="font-bold" style={{ fontSize: "12pt" }}>{residenceWilaya}</span>
-                  </div>
+                {/* Row 7: Residence Wilaya */}
+                <div style={{ position: "absolute", top: "150pt", left: 0, right: 0, textAlign: "center" }}>
+                  <span style={{ fontSize: "12pt", fontWeight: "bold" }}>{residenceWilaya}</span>
+                </div>
 
-                  {/* Row 8: Nationalité Label */}
-                  <div style={{ position: "absolute", right: "8pt", bottom: "32pt" }}>
-                    <span style={{ fontSize: "16pt", fontWeight: "bold" }}>Nationalité</span>
-                  </div>
+                {/* Row 8: Nationalité Label */}
+                <div style={{ position: "absolute", right: "8pt", top: "168pt" }}>
+                  <span style={{ fontSize: "16pt", fontWeight: "bold" }}>Nationalité</span>
                 </div>
               </div>
 
@@ -263,6 +252,8 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  zIndex: 10,
+                  background: "white",
                 }}
               >
                 <span style={{ fontSize: "18pt", fontWeight: "bold" }}>{nationality}</span>
@@ -299,25 +290,26 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                 lineHeight: "1.2",
               }}
             >
-              {/* Document Type Title */}
-              <div style={{ fontSize: "14pt", fontWeight: "bold", marginBottom: "4pt" }}>
-                {idTypeLabel}
-              </div>
-
               {/* Visa Line */}
-              <div style={{ textAlign: "right", margin: "2pt 0" }}>
+              <div style={{ position: "absolute", top: "14pt", right: "10pt", fontSize: "13pt", direction: "ltr" }}>
                 N° Visa : ……………………
               </div>
 
               {/* Children Lines */}
-              <div style={{ margin: "2pt 0" }}>Nombre d&apos;enfants de moins 15 ans</div>
-              <div style={{ margin: "2pt 0" }}>……………………………………</div>
+              <div style={{ position: "absolute", top: "30pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
+                Nombre d&apos;enfants de moins 15 ans
+              </div>
+              <div style={{ position: "absolute", top: "46pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
+                ……………………………………
+              </div>
 
               {/* Pièces d'identité produite */}
-              <div style={{ fontWeight: "bold", margin: "4pt 0" }}>
+              <div style={{ position: "absolute", top: "66pt", width: "100%", right: 0, textAlign: "center", fontWeight: "bold", fontSize: "13pt" }}>
                 Pièces d&apos;identité produite
               </div>
-              <div style={{ margin: "2pt 0" }}>Nature : </div>
+              <div style={{ position: "absolute", top: "86pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
+                Nature : 
+              </div>
 
               {/* Inner Box E: x=9.3 y=107.5 w=199.1 h=117.8 */}
               <div
@@ -330,50 +322,57 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                   border: "2pt solid black",
                   boxSizing: "border-box",
                   padding: "4pt",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-around",
-                  alignItems: "center",
                 }}
               >
-                <div style={{ fontWeight: "bold", fontSize: "13pt" }}>
+                {/* Line 1: Carte d'identité */}
+                <div style={{ position: "absolute", top: "4pt", width: "100%", right: 0, textAlign: "center", fontWeight: "bold", fontSize: "13pt" }}>
                   Carte d&apos;identité ou passeport
                 </div>
-                <div style={{ fontSize: "13pt", position: "relative" }}>
+
+                {/* Line 2: N° with dynamic value overlaid */}
+                <div style={{ position: "absolute", top: "22pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
                   N°…………………………………
-                  <span style={{ position: "absolute", right: "30pt", fontWeight: "bold" }}>
+                  <span style={{ position: "absolute", left: "60%", transform: "translateX(-50%)", fontWeight: "bold", fontSize: "13pt", background: "white", padding: "0 4pt", direction: "ltr" }}>
                     {idNumber}
                   </span>
                 </div>
-                <div style={{ fontSize: "13pt", position: "relative" }}>
+
+                {/* Line 3: Délivre-le with dynamic issue date overlaid */}
+                <div style={{ position: "absolute", top: "40pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
                   Délivre-le : …………………………
-                  <span style={{ position: "absolute", right: "70pt", fontWeight: "bold" }}>
+                  <span style={{ position: "absolute", left: "62%", transform: "translateX(-50%)", fontWeight: "bold", fontSize: "13pt", background: "white", padding: "0 2pt", direction: "ltr" }}>
                     {idIssueDate}
                   </span>
                 </div>
-                <div style={{ fontSize: "13pt", position: "relative" }}>
+
+                {/* Line 4: Par / à with dynamic place overlaid */}
+                <div style={{ position: "absolute", top: "58pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
                   Par : ………………à : ……………
-                  <span style={{ position: "absolute", right: "35pt", fontWeight: "bold" }}>
+                  <span style={{ position: "absolute", left: "48%", transform: "translateX(-50%)", fontWeight: "bold", fontSize: "13pt", background: "white", padding: "0 2pt", direction: "rtl" }}>
                     {idIssuedBy}
                   </span>
                 </div>
-                <div style={{ fontWeight: "bold", fontSize: "13pt" }}>
+
+                {/* Line 5: Date d'entrée */}
+                <div style={{ position: "absolute", top: "78pt", width: "100%", right: 0, textAlign: "center", fontWeight: "bold", fontSize: "13pt" }}>
                   Date d&apos;entrée en Algérie
                 </div>
-                <div style={{ fontSize: "13pt", position: "relative" }}>
+
+                {/* Line 6: Entry date dots with dynamic check-in date overlaid */}
+                <div style={{ position: "absolute", top: "94pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
                   ………………………………
-                  <span style={{ position: "absolute", right: "30pt", fontWeight: "bold" }}>
-                    {checkInDate}
+                  <span style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", fontWeight: "bold", fontSize: "13pt", background: "white", padding: "0 4pt" }}>
+                    <bdi dir="ltr">{checkInDate}</bdi>
                   </span>
                 </div>
               </div>
 
               {/* Footer Signatures */}
-              <div style={{ position: "absolute", bottom: "35pt", width: "100%", right: "0" }}>
+              <div style={{ position: "absolute", top: "240pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
                 M&apos;sila le : ………………………
               </div>
 
-              <div style={{ position: "absolute", bottom: "10pt", width: "100%", right: "0", fontWeight: "bold" }}>
+              <div style={{ position: "absolute", top: "275pt", width: "100%", right: 0, textAlign: "center", fontWeight: "bold", fontSize: "13pt" }}>
                 Signature
               </div>
             </div>
