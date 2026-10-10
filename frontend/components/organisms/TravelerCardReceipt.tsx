@@ -39,7 +39,21 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
   const firstNameLatin = "YOUSSOUF";
   const fullFirstName = `${firstNameAr}  ${firstNameLatin.toUpperCase()}`;
 
-  const birthDate = client.dateOfBirth || "12-10-1983";
+  // Format date helper to ensure no time component is ever displayed
+  const formatDateOnly = (dateStr?: string, fallback = "12-10-1983"): string => {
+    if (!dateStr) return fallback;
+    const cleanStr = dateStr.split("T")[0].split(" ")[0];
+    const d = new Date(cleanStr);
+    if (!isNaN(d.getTime())) {
+      const day = String(d.getDate()).padStart(2, "0");
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const year = d.getFullYear();
+      return `${day}-${month}-${year}`;
+    }
+    return cleanStr;
+  };
+
+  const birthDate = formatDateOnly(client.dateOfBirth, "12-10-1983");
   const birthWilaya = client.placeOfBirth || client.wilaya || "الشلف";
   const profession = client.profession || "لاشيء";
   const domicile = client.commune ? `بلدية ${client.commune}` : (client.address || "بلدية أولاد فارس");
@@ -51,11 +65,11 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
     : "بطاقة التعريف الوطنية";
 
   const idNumber = client.documentNumber || "1568840";
-  const idIssueDate = client.documentIssueDate ? `: ${client.documentIssueDate}` : ": 26/08/2024";
+  const idIssueDate = client.documentIssueDate ? `: ${client.documentIssueDate.split("T")[0].split(" ")[0]}` : ": 26/08/2024";
   const idIssuedBy = client.documentIssuePlace || "الشلف   أولاد فارس";
 
   const checkInDate = stay?.checkIn
-    ? new Date(stay.checkIn).toLocaleDateString("fr-FR", {
+    ? new Date(stay.checkIn.toString().split("T")[0]).toLocaleDateString("fr-FR", {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
