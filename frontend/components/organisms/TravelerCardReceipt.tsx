@@ -398,11 +398,11 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
                 </div>
               </div>
 
-              {/* L14 226.6pt: M'sila le : ……………………… with Layer 2 Print Date */}
-              <div style={{ position: "absolute", top: "226.6pt", width: "100%", right: 0, textAlign: "center", fontSize: "13pt" }}>
+              {/* L14 226.6pt: M'sila le : ……………………… left-aligned */}
+              <div dir="ltr" style={{ position: "absolute", top: "226.6pt", left: "10pt", right: "10pt", textAlign: "left", fontSize: "13pt" }}>
                 M&apos;sila le : ………………………
                 {/* Layer 2 Value: Print Date (todayPrintDate) 14pt bold on L14 line */}
-                <span style={{ position: "absolute", left: "119.0pt", transform: "translateX(-50%)", fontWeight: "bold", fontSize: "14pt", background: "white", padding: "0 4pt" }}>
+                <span style={{ position: "absolute", left: "95pt", transform: "translateX(-50%)", fontWeight: "bold", fontSize: "14pt", background: "white", padding: "0 4pt" }}>
                   <bdi dir="ltr">{todayPrintDate}</bdi>
                 </span>
               </div>
