@@ -25,31 +25,40 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
   onClose,
 }) => {
   const handlePrint = () => {
-    const printEl = document.getElementById("printable-traveler-card");
-    if (!printEl) return;
+    // Grab ONLY the two card pages — NOT the wrapper div (which has padding/flex/gap
+    // that causes extra blank pages on Linux and size drift on Windows).
+    const pages = Array.from(
+      document.querySelectorAll<HTMLElement>(".printable-card-page")
+    );
+    if (pages.length === 0) return;
 
-    // Collect all font-face / base64 assets used by the SVG
-    const existingStyles = Array.from(document.querySelectorAll("style"))
-      .map((s) => s.innerHTML)
+    const origin = window.location.origin;
+
+    // Clone each page, fix relative img URLs, strip app-specific classes
+    const pagesHtml = pages
+      .map((p) => {
+        const clone = p.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll<HTMLImageElement>("img").forEach((img) => {
+          const src = img.getAttribute("src") || "";
+          if (src.startsWith("/")) img.setAttribute("src", `${origin}${src}`);
+        });
+        clone.className = "printable-card-page";
+        return clone.outerHTML;
+      })
       .join("\n");
 
     const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بطاقة المسافر</title>
   <style>
-    /* ── Page setup: 82 mm × 112 mm card, zero margins ── */
-    @page {
-      size: 82mm 112mm;
-      margin: 0;
-    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    @page { size: 82mm 112mm; margin: 0; }
     html, body {
-      margin: 0;
-      padding: 0;
       width: 82mm;
-      height: auto;
+      height: 224mm;
+      overflow: hidden;
       background: #fff;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -59,42 +68,34 @@ export const TravelerCardReceipt: React.FC<TravelerCardReceiptProps> = ({
       width: 82mm;
       height: 112mm;
       overflow: hidden;
+      background: #fff;
       page-break-after: always;
       break-after: page;
-      background: #fff;
-      box-sizing: border-box;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
-    .printable-card-page:last-child {
-      page-break-after: avoid;
-      break-after: avoid;
+    .printable-card-page:last-of-type {
+      page-break-after: avoid !important;
+      break-after: avoid !important;
     }
     .printable-card-page > img {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 82mm;
-      height: 112mm;
-      display: block;
+      position: absolute; left: 0; top: 0;
+      width: 82mm; height: 112mm; display: block;
     }
     .printable-card-page > svg {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 82mm;
-      height: 112mm;
-      display: block;
+      position: absolute; left: 0; top: 0;
+      width: 82mm; height: 112mm; display: block;
     }
     svg text { white-space: pre; fill: #000; }
-    .cal { font-family: Calibri, Carlito, Arial, 'Liberation Sans', sans-serif; font-weight: 700; }
-    .ari { font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; font-weight: 700; }
-    .tnr { font-family: 'Times New Roman', 'Liberation Serif', Tinos, serif; }
+    .cal  { font-family: Calibri, Carlito, Arial, 'Liberation Sans', sans-serif; font-weight: 700; }
+    .ari  { font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; font-weight: 700; }
+    .tnr  { font-family: 'Times New Roman', 'Liberation Serif', Tinos, serif; }
     .bask { font-family: 'Baskerville Old Face', 'Libre Baskerville', Baskerville, serif; font-weight: 400; }
-    .rtl { direction: rtl; unicode-bidi: embed; }
-    ${existingStyles}
+    .rtl  { direction: rtl; unicode-bidi: embed; }
   </style>
 </head>
 <body>
-${printEl.innerHTML}
+${pagesHtml}
 </body>
 </html>`;
 
@@ -103,21 +104,12 @@ ${printEl.innerHTML}
       alert("يرجى السماح بالنوافذ المنبثقة لهذا الموقع لطباعة البطاقة.");
       return;
     }
-    // Fix relative image URLs so they resolve in the blank print window
-    const origin = window.location.origin;
-    const htmlWithAbsoluteUrls = html.replace(
-      /src="(\/[^"]+)"/g,
-      `src="${origin}$1"`
-    );
-
     printWindow.document.open();
-    printWindow.document.write(htmlWithAbsoluteUrls);
+    printWindow.document.write(html);
     printWindow.document.close();
-    // Wait for images to load before printing
     printWindow.onload = () => {
       printWindow.focus();
       printWindow.print();
-      // Close after a short delay (gives browser time to spool)
       setTimeout(() => printWindow.close(), 1500);
     };
   };
