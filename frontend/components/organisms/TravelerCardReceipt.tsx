@@ -118,28 +118,7 @@ ${pagesHtml}
     };
   };
 
-  const handleDownloadDocx = async () => {
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-      const res = await fetch(`${apiUrl}/clients/${client._id}/export-docx`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
-        },
-      });
-      if (!res.ok) throw new Error("Download failed");
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `bitaqa_${client.documentNumber || client._id}.docx`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch {
-      alert("فشل تحميل بطاقة المسافر بصيغة Word (.docx)");
-    }
-  };
+
 
   // 1. Room Number
   const roomVal = roomNumber || "";
@@ -256,13 +235,7 @@ ${pagesHtml}
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              onClick={handleDownloadDocx}
-              className="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2.5 rounded-xl shadow-lg shadow-blue-900/30 transition-all duration-200 flex items-center gap-2 text-sm"
-            >
-              <span>📄</span>
-              <span>تصدير Word (.docx)</span>
-            </button>
+
             <button
               onClick={handlePrint}
               className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-900/30 transition-all duration-200 flex items-center gap-2 text-sm"
