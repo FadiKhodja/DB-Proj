@@ -109,8 +109,12 @@ ${pagesHtml}
     printWindow.document.close();
     printWindow.onload = () => {
       printWindow.focus();
-      printWindow.print();
-      setTimeout(() => printWindow.close(), 1500);
+      // Small delay: Safari needs extra time to decode/paint background PNGs
+      // before the print dialog opens. 400 ms is imperceptible to the user.
+      setTimeout(() => {
+        printWindow.print();
+        setTimeout(() => printWindow.close(), 1500);
+      }, 400);
     };
   };
 
