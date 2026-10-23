@@ -20,7 +20,60 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
-    window.print();
+    const printEl = document.getElementById("printable-foreign-card");
+    if (!printEl) return;
+
+    const html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>FICHE ETRANGER — بطاقة أجنبي</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm 12mm;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: #fff;
+      color: #000;
+      direction: rtl;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table { border-collapse: collapse; width: 100%; }
+    td { padding: 6px 8px; }
+    * { box-sizing: border-box; }
+  </style>
+</head>
+<body>
+${printEl.innerHTML}
+</body>
+</html>`;
+
+    const printWindow = window.open("", "_blank", "width=794,height=1123");
+    if (!printWindow) {
+      alert("يرجى السماح بالنوافذ المنبثقة لهذا الموقع لطباعة الوثيقة.");
+      return;
+    }
+
+    // Fix relative image URLs so they resolve in the blank print window
+    const origin = window.location.origin;
+    const htmlWithAbsoluteUrls = html.replace(
+      /src="(\/[^"]+)"/g,
+      `src="${origin}$1"`
+    );
+
+    printWindow.document.open();
+    printWindow.document.write(htmlWithAbsoluteUrls);
+    printWindow.document.close();
+    printWindow.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+      setTimeout(() => printWindow.close(), 1500);
+    };
   };
 
   const formatDateString = (d?: string | Date) => {
@@ -272,38 +325,7 @@ export const ForeignTravelerCardReceipt: React.FC<ForeignTravelerCardReceiptProp
         </div>
       </div>
 
-      {/* Embedded Print CSS */}
-      <style jsx global>{`
-        @media print {
-          body * {
-            visibility: hidden !important;
-          }
-          #printable-foreign-card,
-          #printable-foreign-card * {
-            visibility: visible !important;
-          }
-          #printable-foreign-card {
-            position: fixed !important;
-            left: 0 !important;
-            top: 0 !important;
-            width: 100% !important;
-            height: auto !important;
-            margin: 0 !important;
-            padding: 10mm !important;
-            background: white !important;
-            color: black !important;
-            box-shadow: none !important;
-            border: none !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-          @page {
-            size: A4 portrait;
-            margin: 8mm;
-          }
-        }
-      `}</style>
+      {/* Print handled via dedicated print window — no @media print needed here */}
     </div>
   );
 };
