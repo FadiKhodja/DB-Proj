@@ -1,48 +1,47 @@
-# M'Sila Motel — Management System
+# M'Sila Motel Management Database (DBA Mini-Project)
 
-Production-ready motel management for a small motel in **M'Sila, Algeria**.
+**Course:** Databases (DBA) — Ing 1 AI & SS (2026–2027), ENSTA Algiers  
+**Instructor:** Dr. Bendouda
 
-## Stack
+## Student / Group Information
 
-- **Frontend:** Next.js 14 (App Router) + TypeScript + Tailwind CSS — Atomic Design + feature folders
-- **Backend:** Express + TypeScript + Mongoose (MongoDB Atlas) + Cloudinary — REST API
-- **Auth:** JWT (httpOnly-ready), bcrypt
+| # | Full Name | Role | GitHub ID |
+|---|-----------|------|-----------|
+| 1 | Khodja Fadi Mohanned | Solo Project (Requirements, EER, Schema, SQL, Queries, Transaction, Report) | `fadikhodja` |
 
-## Quick start
+## Mini-World Overview
 
-```bash
-cp .env.example .env        # fill in MONGODB_URI, JWT_SECRET, Cloudinary keys
-# Backend
-cd backend && npm install && npm run dev   # http://localhost:5000
-# Frontend (new terminal)
-cd frontend && npm install && npm run dev  # http://localhost:3000
+This database models **M'Sila Motel** in M'Sila, Algeria. It manages:
+- **Staff (`staff`)**: admins and receptionists who handle guest stays.
+- **Room Types (`room_type`) & Rooms (`room`)**: rooms across floors with capacity, nightly rate (DZD), and operational status (`AVAILABLE`, `OCCUPIED`, `MAINTENANCE`).
+- **Clients (`client`) & Foreign Guests (`foreign_client`)**: national and international guests, including an EER specialization (`FOREIGN_CLIENT`) storing passport, entry point, and visa information required for the police guest register.
+- **Stays (`stay`)**: reservations, active stays, completed stays, and cancellations linking clients, rooms, and staff.
+
+## Repository Structure
+
+```text
+DB-Proj/
+├── README.md
+├── diagrams/
+│   ├── eer_diagram.drawio
+│   └── eer_diagram.png
+├── report/
+│   └── report.pdf
+└── sql/
+    ├── schema.sql
+    ├── data.sql
+    └── queries.sql
 ```
 
-Seed an admin + sample rooms:
+## How to Run (PostgreSQL)
 
-```bash
-cd backend
-npm run seed
-# default admin: admin@msila.dz / Admin123!
+Run the scripts in order on an empty database:
+
+```sql
+DROP DATABASE IF EXISTS dba_project;
+CREATE DATABASE dba_project;
+\c dba_project
+\i sql/schema.sql
+\i sql/data.sql
+\i sql/queries.sql
 ```
-
-## Project structure
-
-```
-frontend/
-  app/            # routes (login, register, admin/*)
-  components/     # atoms / molecules / organisms / templates
-  features/       # auth, clients, rooms, stays, registration
-  lib/            # api client, auth helpers
-backend/
-  src/
-    config/       # env, db, cloudinary
-    models/       # Admin, Client, Room, Stay
-    routes/       # auth, clients, rooms, stays, registration
-    controllers/  # request handling
-    services/     # business rules
-    middleware/   # auth, errors, upload, validation
-    validators/   # zod schemas
-```
-
-See `motel.md` for the full 20-step specification and `docs/ASSESSMENT.md` for the initial architecture assessment.
