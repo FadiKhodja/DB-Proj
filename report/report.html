@@ -6,21 +6,22 @@
   <style>
     @page {
       size: A4;
-      margin: 18mm 18mm 18mm 18mm;
+      margin: 16mm 16mm 18mm 16mm;
     }
     body {
       font-family: "Liberation Sans", Arial, sans-serif;
-      font-size: 10.5pt;
+      font-size: 10pt;
       line-height: 1.48;
       color: #1f2937;
       max-width: 820px;
       margin: 0 auto;
       padding: 20px;
     }
-    h1, h2, h3 {
+    h1, h2, h3, h4 {
       color: #1e293b;
-      margin-top: 20px;
-      margin-bottom: 8px;
+      margin-top: 18px;
+      margin-bottom: 7px;
+      page-break-after: avoid;
     }
     h1 {
       font-size: 20pt;
@@ -31,32 +32,31 @@
       font-size: 13.5pt;
       border-bottom: 1px solid #cbd5e1;
       padding-bottom: 3px;
-      page-break-after: avoid;
     }
     h3 {
       font-size: 11pt;
       color: #334155;
-      page-break-after: avoid;
     }
     .cover {
       border: 1px solid #cbd5e1;
       background: #f8fafc;
-      padding: 24px 28px;
-      margin-bottom: 24px;
+      padding: 26px 30px;
+      margin-bottom: 22px;
       border-radius: 4px;
     }
     .cover p {
-      margin: 4px 0;
+      margin: 5px 0;
     }
     .meta {
       color: #475569;
-      font-size: 10pt;
+      font-size: 9.5pt;
     }
     table {
       width: 100%;
       border-collapse: collapse;
       margin: 10px 0 14px 0;
-      font-size: 9.5pt;
+      font-size: 9.2pt;
+      page-break-inside: avoid;
     }
     th, td {
       border: 1px solid #cbd5e1;
@@ -70,12 +70,12 @@
     }
     code, pre {
       font-family: "Liberation Mono", "Courier New", monospace;
-      font-size: 9pt;
+      font-size: 8.8pt;
     }
     pre {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      padding: 9px 11px;
+      padding: 8px 10px;
       overflow-x: auto;
       white-space: pre-wrap;
       margin: 6px 0 12px 0;
@@ -85,26 +85,30 @@
       background: #0f172a;
       color: #e2e8f0;
       border-color: #334155;
-      font-size: 8.2pt;
+      font-size: 8pt;
       white-space: pre;
       overflow-x: auto;
     }
     .schema-line {
       font-family: "Liberation Mono", monospace;
-      font-size: 9.2pt;
-      margin: 5px 0;
+      font-size: 9pt;
+      margin: 6px 0;
+      background: #f8fafc;
+      padding: 5px 8px;
+      border-left: 3px solid #64748b;
     }
     .ra-box {
       background: #f8fafc;
-      border-left: 3px solid #475569;
-      padding: 6px 10px;
+      border-left: 3px solid #334155;
+      padding: 7px 10px;
       margin: 6px 0;
       font-family: "Liberation Serif", Georgia, serif;
-      font-size: 10.5pt;
+      font-size: 10.3pt;
+      page-break-inside: avoid;
     }
     .diagram-box {
       text-align: center;
-      margin: 12px 0;
+      margin: 14px 0;
       page-break-inside: avoid;
     }
     .diagram-box img {
@@ -113,6 +117,9 @@
     }
     .page-break {
       page-break-before: always;
+    }
+    ul li {
+      margin-bottom: 4px;
     }
   </style>
 </head>
@@ -123,55 +130,80 @@
     <h1>M'Sila Motel Management Database</h1>
     <p><strong>Student:</strong> Khodja Fadi Mohanned (Solo Project)</p>
     <p><strong>GitHub Account:</strong> <code>fadikhodja</code></p>
+    <p><strong>Repository:</strong> <code>DB-Proj</code></p>
     <p><strong>Instructor:</strong> Dr. Bendouda</p>
-    <p><strong>DBMS:</strong> PostgreSQL</p>
+    <p><strong>Target DBMS:</strong> PostgreSQL</p>
   </div>
 
-  <h2>1. Mini-World Rules &amp; EER Diagram (Chapter 1)</h2>
+  <h2>1. Introduction &amp; Mini-World Analysis (Chapter 1)</h2>
   <p>
-    This database models the daily operations of <strong>M'Sila Motel</strong> (M'Sila, Algeria).
-    The motel needs to track its staff, room categories, rooms, national and foreign guests, and stays.
+    This mini-project designs and implements a relational database in PostgreSQL for
+    <strong>M'Sila Motel</strong>, a small hospitality establishment located in M'Sila, Algeria.
+    The database replaces ad-hoc paper registers and unnormalized records with a structured
+    relational model that enforces business rules, tracks national and international guests
+    (including Algerian police registration details for foreign guests), manages room
+    availability, and records stay lifecycles safely.
   </p>
 
   <h3>1.1 Rules of the Mini-World</h3>
   <ul>
-    <li><strong>Staff:</strong> Each staff member has a unique <code>staff_id</code>, full name, unique email, and a role (<code>ADMIN</code> or <code>RECEPTIONIST</code>). A staff member can handle zero or more stays, while each stay may be handled by one staff member (or left empty for pre-bookings).</li>
-    <li><strong>Room Types &amp; Rooms:</strong> Every room belongs to one room type (<code>SINGLE</code>, <code>DOUBLE</code>, <code>TRIPLE</code>, <code>SUITE</code>, or <code>OTHER</code>), which defines a default capacity and a nightly rate in DZD. Each room has a unique room number, floor (0 to 50), capacity (1 to 10), and status (<code>AVAILABLE</code>, <code>OCCUPIED</code>, or <code>MAINTENANCE</code>). A room type cannot be deleted while rooms refer to it.</li>
-    <li><strong>Clients &amp; Foreign Guests (Specialization):</strong> Every client has an identity document where the pair <code>(document_type, document_number)</code> is unique, plus personal contact details and a blacklist flag. Some clients are foreign nationals; we model <code>FOREIGN_CLIENT</code> as an optional specialization of <code>CLIENT</code> to store passport, entry point, residence card, and visa details required for police registration without leaving empty columns on Algerian guests.</li>
-    <li><strong>Stays:</strong> A stay links one client to one room, with a check-in date, an expected check-out date (strictly after check-in), an optional actual check-out date, and a status (<code>RESERVED</code>, <code>ACTIVE</code>, <code>COMPLETED</code>, or <code>CANCELLED</code>). Clients and rooms that appear in stay history cannot be deleted.</li>
+    <li><strong>Staff (<code>STAFF</code>):</strong> The motel employs staff members identified by <code>staff_id</code>, with a full name, a unique email address, a role (<code>ADMIN</code> or <code>RECEPTIONIST</code>), and a timestamp of their last login. One staff member can handle zero or many stays; a stay may be handled by one staff member (or left empty if pre-booked before check-in).</li>
+    <li><strong>Room Types (<code>ROOM_TYPE</code>):</strong> Rooms are grouped into standard types (<code>SINGLE</code>, <code>DOUBLE</code>, <code>TRIPLE</code>, <code>SUITE</code>, <code>OTHER</code>). Each type has a unique <code>type_name</code>, a default capacity (between 1 and 10), and a positive nightly rate in Algerian Dinars (<code>nightly_rate_dzd &gt; 0</code>). A room type cannot be deleted while rooms of that type exist.</li>
+    <li><strong>Rooms (<code>ROOM</code>):</strong> Each room is identified by <code>room_id</code> and has a unique <code>room_number</code>, a floor (0 to 50), a capacity (1 to 10), an operational status (<code>AVAILABLE</code>, <code>OCCUPIED</code>, or <code>MAINTENANCE</code>), and an optional description. Every room belongs to exactly one room type.</li>
+    <li><strong>Clients (<code>CLIENT</code>):</strong> Every guest has a unique <code>client_id</code>, full name, birth details, nationality, marital status (<code>SINGLE</code>, <code>MARRIED</code>, <code>DIVORCED</code>, <code>WIDOWED</code>), profession, Algerian wilaya/commune, phone, address, and an identity document. No two clients can share the same <code>(document_type, document_number)</code> pair. Clients can also be flagged as blacklisted (<code>is_blacklisted</code>) with a reason.</li>
+    <li><strong>Foreign Guests Specialization (<code>FOREIGN_CLIENT</code>):</strong> Foreign guests (<code>is_foreign = TRUE</code>) require extra fields for the Algerian police guest card: foreign address, entry point into Algeria, passport issue/expiry dates and authority, optional residence card number, visa consulate/issue/expiry dates, visit reason, and visit place. To avoid storing many <code>NULL</code> columns on Algerian guests, <code>FOREIGN_CLIENT</code> is modeled as an optional specialization of <code>CLIENT</code>.</li>
+    <li><strong>Stays (<code>STAY</code>):</strong> A stay connects one client and one room (and optionally one staff member). It records <code>check_in_date</code>, <code>expected_check_out</code> (strictly greater than <code>check_in_date</code>), optional <code>actual_check_out</code> (greater than or equal to <code>check_in_date</code>), status (<code>RESERVED</code>, <code>ACTIVE</code>, <code>COMPLETED</code>, <code>CANCELLED</code>), accompanying children under 15, and notes. Clients and rooms referenced by stays cannot be deleted so legal stay history is preserved.</li>
   </ul>
 
-  <h3>1.2 EER Diagram</h3>
+  <h3>1.2 Summary of Relationships &amp; Cardinalities</h3>
+  <table>
+    <thead>
+      <tr><th>Relationship</th><th>Entities Involved</th><th>Cardinalities (min, max)</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>BELONGS_TO</code></td><td><code>ROOM_TYPE</code> — <code>ROOM</code></td><td>(0, N) to (1, 1)</td><td>Each room has 1 room type; a type covers 0 or more rooms.</td></tr>
+      <tr><td><code>RESERVES_FOR</code></td><td><code>ROOM</code> — <code>STAY</code></td><td>(0, N) to (1, 1)</td><td>Each stay books 1 room; a room has 0 or more stays over time.</td></tr>
+      <tr><td><code>MAKES</code></td><td><code>CLIENT</code> — <code>STAY</code></td><td>(0, N) to (1, 1)</td><td>Each stay is made by 1 client; a client makes 0 or more stays.</td></tr>
+      <tr><td><code>HANDLES</code></td><td><code>STAFF</code> — <code>STAY</code></td><td>(0, N) to (0, 1)</td><td>A stay is handled by at most 1 staff member; staff handle 0 or more stays.</td></tr>
+      <tr><td>Specialization (<code>d</code>)</td><td><code>CLIENT</code> → <code>FOREIGN_CLIENT</code></td><td>Partial / Disjoint</td><td>A client may optionally be a foreign client with extra travel/visa data.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.3 EER Diagram</h3>
   <div class="diagram-box">
     <img src="../diagrams/eer_diagram.png" alt="M'Sila Motel EER Diagram">
-    <p class="meta">Figure 1: EER diagram of M'Sila Motel showing entities, cardinalities, and the CLIENT → FOREIGN_CLIENT specialization.</p>
+    <p class="meta">Figure 1: EER diagram of M'Sila Motel showing entities, attributes, underlined primary keys, cardinalities, and the CLIENT → FOREIGN_CLIENT specialization.</p>
   </div>
 
   <div class="page-break"></div>
 
   <h2>2. Database Architecture: External &amp; Internal Levels (Chapter 2)</h2>
+  <p>
+    Following the three-level ANSI/SPARC architecture, the conceptual schema is implemented via tables,
+    while the <strong>external level</strong> is defined using views tailored to user roles and the
+    <strong>internal level</strong> is tuned with indexes on frequently queried columns.
+  </p>
 
   <h3>2.1 External Level (Views)</h3>
-  <p>Three views are created in <code>sql/schema.sql</code> to expose only relevant data to each user role:</p>
   <table>
     <thead>
-      <tr><th>View Name</th><th>Target User</th><th>Purpose</th></tr>
+      <tr><th>View Name</th><th>User Role</th><th>Columns Exposed &amp; Purpose</th></tr>
     </thead>
     <tbody>
       <tr>
         <td><code>v_reception_active_stays</code></td>
         <td>Receptionist</td>
-        <td>Shows active and reserved stays with client name, phone, room number, room type, and dates.</td>
+        <td>Joins <code>stay</code>, <code>client</code>, <code>room</code>, and <code>room_type</code> filtered to <code>status IN ('ACTIVE', 'RESERVED')</code> so receptionists see current arrivals and active guests without touching historical or sensitive staff columns.</td>
       </tr>
       <tr>
         <td><code>v_available_rooms</code></td>
         <td>Booking Desk / Guest</td>
-        <td>Lists only rooms whose status is <code>AVAILABLE</code>, together with their capacity and nightly rate.</td>
+        <td>Joins <code>room</code> and <code>room_type</code> filtered to <code>status = 'AVAILABLE'</code>, exposing room number, floor, type, capacity, nightly rate, and description for quick quoting.</td>
       </tr>
       <tr>
         <td><code>v_foreign_guest_registry</code></td>
-        <td>Manager / Police Registry</td>
-        <td>Combines <code>client</code>, <code>foreign_client</code>, and <code>stay</code> for foreign-guest declaration cards.</td>
+        <td>Manager / Police Register</td>
+        <td>Joins <code>client</code> and <code>foreign_client</code> (with a <code>LEFT JOIN</code> on <code>stay</code>) to produce the mandatory foreign-guest registration summary (passport, entry point, visa expiry, visit reason).</td>
       </tr>
     </tbody>
   </table>
@@ -179,56 +211,124 @@
   <h3>2.2 Internal Level (Indexes)</h3>
   <table>
     <thead>
-      <tr><th>Index Name</th><th>Table &amp; Columns</th><th>Reason</th></tr>
+      <tr><th>Index Name</th><th>Target</th><th>Justification</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>idx_room_status</code></td><td><code>room(status)</code></td><td>Speeds up filtering available or occupied rooms.</td></tr>
-      <tr><td><code>idx_client_name</code></td><td><code>client(last_name, first_name)</code></td><td>Speeds up reception look-ups by guest surname.</td></tr>
-      <tr><td><code>idx_stay_dates</code></td><td><code>stay(check_in_date, expected_check_out)</code></td><td>Speeds up date-range availability and overlap checks.</td></tr>
-      <tr><td><code>idx_stay_status</code></td><td><code>stay(status)</code></td><td>Speeds up filtering active, reserved, or completed stays.</td></tr>
+      <tr><td><code>idx_room_status</code></td><td><code>room(status)</code></td><td>Accelerates availability lookups (<code>WHERE status = 'AVAILABLE'</code>).</td></tr>
+      <tr><td><code>idx_client_name</code></td><td><code>client(last_name, first_name)</code></td><td>Accelerates guest search by surname and first name at check-in.</td></tr>
+      <tr><td><code>idx_stay_dates</code></td><td><code>stay(check_in_date, expected_check_out)</code></td><td>Accelerates date-range filtering and room overlap checks.</td></tr>
+      <tr><td><code>idx_stay_status</code></td><td><code>stay(status)</code></td><td>Accelerates active/reserved stay dashboards and views.</td></tr>
     </tbody>
   </table>
 
+  <div class="page-break"></div>
+
   <h2>3. Relational Model, Normalization &amp; Constraints (Chapter 3)</h2>
 
-  <h3>3.1 Relational Schema</h3>
-  <p class="meta">Primary keys are <u>underlined</u>; foreign keys are marked with <code>#</code>.</p>
-  <p class="schema-line">STAFF(<u>staff_id</u>, full_name, email, role, last_login)</p>
-  <p class="schema-line">ROOM_TYPE(<u>type_id</u>, type_name, default_capacity, nightly_rate_dzd)</p>
-  <p class="schema-line">ROOM(<u>room_id</u>, room_number, floor, type_id#, capacity, status, description)</p>
-  <p class="schema-line">CLIENT(<u>client_id</u>, first_name, last_name, date_of_birth, place_of_birth, nationality, marital_status, profession, wilaya, commune, phone, address, document_type, document_number, is_blacklisted, blacklist_reason, is_foreign)</p>
-  <p class="schema-line">FOREIGN_CLIENT(<u>client_id#</u>, foreign_address, entry_point, passport_issue_date, passport_expiry_date, passport_authority, residence_card_number, visa_consulate, visa_issue_date, visa_expiry_date, visit_reason, visit_place)</p>
-  <p class="schema-line">STAY(<u>stay_id</u>, client_id#, room_id#, handled_by#, check_in_date, expected_check_out, actual_check_out, status, children_under_15, notes)</p>
-
-  <h3>3.2 Functional Dependencies &amp; 3NF Verification</h3>
+  <h3>3.1 EER-to-Relational Mapping Rules</h3>
   <ul>
-    <li><strong>1NF:</strong> Every attribute holds a single atomic value (no multi-valued columns or repeating groups).</li>
-    <li><strong>2NF:</strong> Every table has a single-attribute primary key, so partial dependencies on part of a composite key cannot exist.</li>
-    <li><strong>3NF:</strong> No non-key attribute determines another non-key attribute:
-      <ul>
-        <li>In an unnormalized design, putting <code>type_name</code> and <code>nightly_rate_dzd</code> directly inside <code>ROOM</code> would create the transitive dependency <code>room_id → type_name → nightly_rate_dzd</code>. Extracting <code>ROOM_TYPE</code> removes this transitive dependency.</li>
-        <li>Extracting <code>FOREIGN_CLIENT</code> separates attributes specific to foreign guests from <code>CLIENT</code>, matching the EER subtype mapping (<code>client_id</code> as both PK and FK).</li>
-      </ul>
-    </li>
+    <li><strong>Regular Entities:</strong> Each strong entity (<code>STAFF</code>, <code>ROOM_TYPE</code>, <code>ROOM</code>, <code>CLIENT</code>, <code>STAY</code>) maps to a table containing all its simple attributes and its primary key.</li>
+    <li><strong>1:N Relationships:</strong> For <code>BELONGS_TO</code>, <code>RESERVES_FOR</code>, <code>MAKES</code>, and <code>HANDLES</code>, the primary key of the 1-side is placed as a foreign key (<code>#</code>) on the N-side (<code>type_id#</code> in <code>ROOM</code>; <code>client_id#</code>, <code>room_id#</code>, <code>handled_by#</code> in <code>STAY</code>).</li>
+    <li><strong>EER Specialization:</strong> The partial specialization <code>CLIENT</code> → <code>FOREIGN_CLIENT</code> is mapped into two tables: the supertype <code>CLIENT</code> keeps shared attributes, and the subtype <code>FOREIGN_CLIENT</code> uses <code>client_id#</code> as both its primary key and foreign key referencing <code>CLIENT(client_id)</code> with <code>ON DELETE CASCADE</code>.</li>
   </ul>
 
-  <h3>3.3 Constraint Verification (Negative Tests)</h3>
-  <p>Each constraint type was tested with an invalid <code>INSERT</code> on PostgreSQL to confirm it rejects bad data:</p>
-  <pre class="psql-out">-- Foreign Key violation (type_id 'RT999' does not exist)
+  <h3>3.2 Final Relational Schema</h3>
+  <p class="meta">Primary keys are <u>underlined</u>; foreign keys are marked with <code>#</code>.</p>
+  <div class="schema-line">STAFF(<u>staff_id</u>, full_name, email, role, last_login)</div>
+  <div class="schema-line">ROOM_TYPE(<u>type_id</u>, type_name, default_capacity, nightly_rate_dzd)</div>
+  <div class="schema-line">ROOM(<u>room_id</u>, room_number, floor, type_id#, capacity, status, description)</div>
+  <div class="schema-line">CLIENT(<u>client_id</u>, first_name, last_name, date_of_birth, place_of_birth, nationality, marital_status, profession, wilaya, commune, phone, address, document_type, document_number, is_blacklisted, blacklist_reason, is_foreign)</div>
+  <div class="schema-line">FOREIGN_CLIENT(<u>client_id#</u>, foreign_address, entry_point, passport_issue_date, passport_expiry_date, passport_authority, residence_card_number, visa_consulate, visa_issue_date, visa_expiry_date, visit_reason, visit_place)</div>
+  <div class="schema-line">STAY(<u>stay_id</u>, client_id#, room_id#, handled_by#, check_in_date, expected_check_out, actual_check_out, status, children_under_15, notes)</div>
+
+  <h3>3.3 Functional Dependencies (FDs) &amp; 3NF Proof</h3>
+  <table>
+    <thead>
+      <tr><th>Relation</th><th>Primary / Candidate Keys</th><th>Non-Trivial Functional Dependencies</th><th>Normal Form</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>STAFF</code></td>
+        <td>PK: <code>staff_id</code><br>CK: <code>email</code></td>
+        <td><code>staff_id → full_name, email, role, last_login</code><br><code>email → staff_id, full_name, role, last_login</code></td>
+        <td>3NF</td>
+      </tr>
+      <tr>
+        <td><code>ROOM_TYPE</code></td>
+        <td>PK: <code>type_id</code><br>CK: <code>type_name</code></td>
+        <td><code>type_id → type_name, default_capacity, nightly_rate_dzd</code><br><code>type_name → type_id, default_capacity, nightly_rate_dzd</code></td>
+        <td>3NF</td>
+      </tr>
+      <tr>
+        <td><code>ROOM</code></td>
+        <td>PK: <code>room_id</code><br>CK: <code>room_number</code></td>
+        <td><code>room_id → room_number, floor, type_id, capacity, status, description</code><br><code>room_number → room_id, floor, type_id, capacity, status, description</code></td>
+        <td>3NF</td>
+      </tr>
+      <tr>
+        <td><code>CLIENT</code></td>
+        <td>PK: <code>client_id</code><br>CK: <code>(document_type, document_number)</code></td>
+        <td><code>client_id → first_name, last_name, ..., is_blacklisted, blacklist_reason, is_foreign</code><br><code>(document_type, document_number) → client_id, ...</code></td>
+        <td>3NF</td>
+      </tr>
+      <tr>
+        <td><code>FOREIGN_CLIENT</code></td>
+        <td>PK: <code>client_id</code></td>
+        <td><code>client_id → foreign_address, entry_point, passport_*, residence_card_number, visa_*, visit_*</code></td>
+        <td>3NF</td>
+      </tr>
+      <tr>
+        <td><code>STAY</code></td>
+        <td>PK: <code>stay_id</code></td>
+        <td><code>stay_id → client_id, room_id, handled_by, check_in_date, expected_check_out, actual_check_out, status, children_under_15, notes</code></td>
+        <td>3NF</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <strong>Step-by-step Normalization Summary:</strong>
+    (1) <strong>1NF:</strong> Every attribute is atomic; no repeating groups exist.
+    (2) <strong>2NF:</strong> Every table uses a single-attribute primary key, so no non-key attribute can depend on only part of the primary key.
+    (3) <strong>3NF:</strong> No transitive dependencies exist between non-key attributes. Specifically, storing <code>type_name</code> and <code>nightly_rate_dzd</code> directly inside <code>ROOM</code> would have created the transitive dependency <code>room_id → type_name → nightly_rate_dzd</code>; separating <code>ROOM_TYPE</code> eliminates this redundancy and puts every relation in <strong>3NF</strong>.
+  </p>
+
+  <h3>3.4 Integrity Constraints &amp; ON DELETE Policies</h3>
+  <table>
+    <thead>
+      <tr><th>Table</th><th>Foreign Key / Rule</th><th>Action / Check</th><th>Reason</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>foreign_client</code></td><td><code>client_id → client(client_id)</code></td><td><code>ON DELETE CASCADE</code></td><td>A subtype record has no meaning without its parent client.</td></tr>
+      <tr><td><code>room</code></td><td><code>type_id → room_type(type_id)</code></td><td><code>ON DELETE RESTRICT</code></td><td>Cannot delete a room type while rooms still use it.</td></tr>
+      <tr><td><code>stay</code></td><td><code>client_id → client(client_id)</code></td><td><code>ON DELETE RESTRICT</code></td><td>Preserves guest stay history for legal/police audits.</td></tr>
+      <tr><td><code>stay</code></td><td><code>room_id → room(room_id)</code></td><td><code>ON DELETE RESTRICT</code></td><td>Preserves room booking history.</td></tr>
+      <tr><td><code>stay</code></td><td><code>handled_by → staff(staff_id)</code></td><td><code>ON DELETE SET NULL</code></td><td>Allows removing an inactive staff account without losing stay records.</td></tr>
+      <tr><td><code>stay</code></td><td>Date logic checks</td><td><code>expected_check_out &gt; check_in_date</code><br><code>actual_check_out IS NULL OR actual_check_out &gt;= check_in_date</code></td><td>Prevents invalid check-out dates earlier than check-in.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.5 Constraint Verification (Negative Tests)</h3>
+  <p>After loading <code>sql/schema.sql</code> and <code>sql/data.sql</code>, invalid inserts were executed to verify that PostgreSQL enforces Foreign Key, CHECK, and UNIQUE constraints:</p>
+  <pre class="psql-out">-- 1. Foreign Key violation (type_id 'RT999' does not exist in room_type)
+INSERT INTO room VALUES ('R999','99',1,'RT999',2,'AVAILABLE','Bad FK');
 ERROR:  insert or update on table "room" violates foreign key constraint "room_type_id_fkey"
 DETAIL:  Key (type_id)=(RT999) is not present in table "room_type".
 
--- CHECK violation (expected_check_out &lt;= check_in_date)
+-- 2. CHECK violation (expected_check_out '2026-12-18' &lt;= check_in_date '2026-12-20')
+INSERT INTO stay VALUES ('S9999','C001','R001','ST001','2026-12-20','2026-12-18',NULL,'RESERVED',NULL,'Bad CHECK dates');
 ERROR:  new row for relation "stay" violates check constraint "stay_check"
 DETAIL:  Failing row contains (S9999, C001, R001, ST001, 2026-12-20, 2026-12-18, null, RESERVED, null, Bad CHECK dates).
 
--- UNIQUE violation ('SINGLE' already exists in room_type)
+-- 3. UNIQUE violation (type_name 'SINGLE' already exists in room_type)
+INSERT INTO room_type VALUES ('RT999','SINGLE',1,4000.00);
 ERROR:  duplicate key value violates unique constraint "room_type_type_name_key"
 DETAIL:  Key (type_name)=(SINGLE) already exists.</pre>
 
-  <h3>3.4 Transaction (Check-Out &amp; Check-In)</h3>
+  <h3>3.6 Transaction: Atomic Check-Out &amp; Check-In</h3>
   <p>
-    Checking out stay <code>S0012</code> (freeing room <code>R008</code>) and checking in client <code>C011</code> into room <code>R011</code> are grouped in a single transaction so either all updates succeed together or none are applied:
+    In <code>sql/queries.sql</code>, checking out guest <code>C008</code> (stay <code>S0012</code>, freeing room <code>R008</code>)
+    and checking in guest <code>C011</code> (new stay <code>S0016</code>, occupying room <code>R011</code>) are wrapped in a single
+    <code>BEGIN ... COMMIT</code> block so room statuses and stay records stay consistent together:
   </p>
   <pre>BEGIN;
 UPDATE stay SET status = 'COMPLETED', actual_check_out = '2026-12-19' WHERE stay_id = 'S0012';
@@ -237,9 +337,17 @@ UPDATE room SET status = 'AVAILABLE' WHERE room_id = 'R008';
 INSERT INTO stay (stay_id, client_id, room_id, handled_by, check_in_date, expected_check_out, status, notes)
 VALUES ('S0016', 'C011', 'R011', 'ST002', '2026-12-19', '2026-12-22', 'ACTIVE', 'Walk-in check-in');
 UPDATE room SET status = 'OCCUPIED' WHERE room_id = 'R011';
-COMMIT;</pre>
+COMMIT;
 
-  <pre class="psql-out"> stay_id |   client_name    |   phone    | room_number | type_name | check_in_date | expected_check_out |  status  
+SELECT * FROM v_reception_active_stays ORDER BY room_number;</pre>
+
+  <pre class="psql-out">BEGIN
+UPDATE 1
+UPDATE 1
+INSERT 0 1
+UPDATE 1
+COMMIT
+ stay_id |   client_name    |   phone    | room_number | type_name | check_in_date | expected_check_out |  status  
 ---------+------------------+------------+-------------+-----------+---------------+--------------------+----------
  S0010   | Mehdi Trabelsi   | 0550110006 | 03          | SINGLE    | 2026-12-16    | 2026-12-21         | ACTIVE
  S0011   | Claire Moreau    | 0550110007 | 05          | DOUBLE    | 2026-12-17    | 2026-12-22         | ACTIVE
@@ -250,9 +358,30 @@ COMMIT;</pre>
 
   <div class="page-break"></div>
 
-  <h2>4. Relational Algebra &amp; SQL Queries (Chapters 4 &amp; 5)</h2>
+  <h2>4. Empty-Database Execution &amp; Queries (Chapters 4 &amp; 5)</h2>
 
-  <h3>Q1. Clients who have never stayed at the motel (Subquery / Set Difference)</h3>
+  <h3>4.1 Verification on an Empty Database</h3>
+  <p>The full project runs cleanly in sequence on an empty database using:</p>
+  <pre>DROP DATABASE IF EXISTS dba_project;
+CREATE DATABASE dba_project;
+\c dba_project
+\i sql/schema.sql
+\i sql/data.sql
+\i sql/queries.sql</pre>
+
+  <pre class="psql-out">             List of tables
+ Schema |      Name      | Type  | Owner 
+--------+----------------+-------+-------
+ public | client         | table | fadi
+ public | foreign_client | table | fadi
+ public | room           | table | fadi
+ public | room_type      | table | fadi
+ public | staff          | table | fadi
+ public | stay           | table | fadi
+(6 rows)</pre>
+
+  <h3>Q1. Clients who have never stayed at the motel (Subquery — NOT EXISTS / Difference)</h3>
+  <p class="meta">Purpose: Identify registered clients with zero stays (<code>C011</code> and <code>C012</code> in test data).</p>
   <div class="ra-box">
     π<sub>client_id, first_name, last_name, phone</sub>(CLIENT) − π<sub>client_id, first_name, last_name, phone</sub>(CLIENT ⋈<sub>CLIENT.client_id = STAY.client_id</sub> STAY)
   </div>
@@ -269,6 +398,7 @@ ORDER BY c.client_id;</pre>
 (2 rows)</pre>
 
   <h3>Q2. Currently active stays of foreign guests (Multi-table Join)</h3>
+  <p class="meta">Purpose: Retrieve active foreign guests along with their passport number, entry point, and assigned room.</p>
   <div class="ra-box">
     π<sub>first_name, last_name, nationality, document_number, room_number, entry_point, check_in_date, expected_check_out</sub>(σ<sub>STAY.status = 'ACTIVE'</sub>(CLIENT ⋈ FOREIGN_CLIENT ⋈ STAY ⋈ ROOM))
   </div>
@@ -289,6 +419,7 @@ ORDER BY s.check_in_date;</pre>
 (4 rows)</pre>
 
   <h3>Q3. Loyal clients with at least 2 non-cancelled stays (GROUP BY / HAVING)</h3>
+  <p class="meta">Purpose: Count stays per client excluding cancelled bookings and keep returning guests.</p>
   <div class="ra-box">
     σ<sub>total_stays ≥ 2</sub>(<sub>client_id, first_name, last_name</sub> γ<sub>COUNT(stay_id) → total_stays</sub>(CLIENT ⋈ σ<sub>status ≠ 'CANCELLED'</sub>(STAY)))
   </div>
@@ -306,7 +437,8 @@ ORDER BY total_stays DESC, c.last_name;</pre>
  C002      | Riad       | Haddad    |           2
 (3 rows)</pre>
 
-  <h3>Q4. All rooms and their number of completed or active stays (Outer Join)</h3>
+  <h3>Q4. All rooms and their number of completed or active stays (Outer Join — LEFT JOIN)</h3>
+  <p class="meta">Purpose: Include every room in the motel, even unused rooms (<code>11</code> and <code>12</code> with 0 stays).</p>
   <div class="ra-box">
     <sub>room_number, type_name, status</sub> γ<sub>COUNT(stay_id) → stay_count</sub>((ROOM ⋈ ROOM_TYPE) ⟕ σ<sub>status ∈ {'COMPLETED','ACTIVE'}</sub>(STAY))
   </div>
@@ -333,6 +465,7 @@ ORDER BY r.room_number;</pre>
 (12 rows)</pre>
 
   <h3>Q5. Rooms priced strictly above the average room type rate (Aggregate Subquery)</h3>
+  <p class="meta">Purpose: List premium rooms whose nightly rate exceeds the average across all room types (6100.00 DZD).</p>
   <div class="ra-box">
     π<sub>room_number, floor, type_name, nightly_rate_dzd</sub>(σ<sub>nightly_rate_dzd &gt; avg_rate</sub>((ROOM ⋈ ROOM_TYPE) × (γ<sub>AVG(nightly_rate_dzd) → avg_rate</sub>(ROOM_TYPE))))
   </div>
@@ -347,6 +480,16 @@ ORDER BY rt.nightly_rate_dzd DESC, r.room_number;</pre>
  11          |     2 | SUITE     |          9500.00
  10          |     2 | TRIPLE    |          7200.00
 (3 rows)</pre>
+
+  <h2>5. Conclusion</h2>
+  <p>
+    The M'Sila Motel database translates real motel operations into a normalized 3NF PostgreSQL schema.
+    By modeling <code>FOREIGN_CLIENT</code> as a subtype of <code>CLIENT</code> and separating <code>ROOM_TYPE</code>
+    from <code>ROOM</code>, the design avoids redundant data and sparse null columns while enforcing strict
+    referential, domain, and date-range rules. All three SQL scripts execute cleanly from an empty database
+    and cover EER modeling, architecture (views and indexes), normalization, relational algebra, SQL queries,
+    and atomic transactions.
+  </p>
 
 </body>
 </html>
